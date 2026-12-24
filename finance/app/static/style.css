@@ -126,6 +126,28 @@ label.field > input, label.field > select { font-size: 17px; margin-top: 4px; di
 .col.on .col-m { color: var(--ink); font-weight: 700; }
 .col-v { font-size: 13px; font-weight: 700; white-space: nowrap; padding-bottom: 3px; }
 
+/* the guide: a picture made of the app's own pieces, then the words */
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 15px; margin-top: 18px; }
+.g-part { padding-top: 14px; scroll-margin-top: var(--safe-t); }
+.g-part h2 { font-size: 21px; letter-spacing: -0.01em; margin: 14px 0 10px; }
+.g-art + p { margin-top: 12px; }
+.g-art { background: var(--field); border-radius: 18px; padding: 18px; }
+.g-art .rows, .g-art .seg { margin: 0; }
+.g-art .seg { background: var(--bg); margin-bottom: 8px; }
+.g-art .seg > * { font-size: 14px; }
+.g-art .leader i { border-color: var(--dim); opacity: .5; }
+.g-art .leader.total { border-color: var(--dim); }
+.g-art .btn { pointer-events: none; }
+.g-amount { font-size: 40px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; border-bottom: 2px solid var(--bar); padding-bottom: 6px; }
+.g-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; font-size: 18px; }
+.g-pill { background: var(--card); border-radius: 99px; padding: 6px 12px; font-size: 15px; }
+.g-plus { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--on-gold); align-items: center; justify-content: center; line-height: 1; }
+.g-cap { font-size: 15px; margin: 0 0 10px; }
+#g-result .g-cap { margin: 8px 0 0; min-height: 2.8em; }
+.g-toast { width: max-content; margin: 0 auto; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 18px; display: flex; gap: 20px; font-weight: 500; }
+.g-in { display: inline; padding: 14px 0; }
+.g-tips p { margin: 0; padding: 13px 14px; }
+
 /* sheet */
 .sheet { position: fixed; inset: 0 0 var(--kb, 0px) 0; z-index: 20; background: rgba(8, 12, 18, .55); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-body { background: var(--bg); width: 100%; max-width: 620px; max-height: calc(var(--vvh, 100dvh) - var(--safe-t) - 12px); overflow-y: auto; overscroll-behavior: contain;

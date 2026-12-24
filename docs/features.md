@@ -72,5 +72,8 @@ Per space: spreadsheet (CSV that opens right in a Portuguese Excel) and PDF stat
 - With a proven identity, nobody opens another person's personal space, by any route.
 - The home Wi-Fi alone does not open the app: guests use it too.
 
+## Help
+"How to use" in Me, next to the API documentation: one page with a picture and two sentences for each thing the app does, and a dinner to split in every way by tapping. Works offline too.
+
 ## Look
 Light and dark follow the phone. Big targets, readable contrast, names on every control: checked on every screen by the tests.

@@ -7,7 +7,7 @@ const scope = new URL(self.registration.scope).pathname;
 const SKIP = /^api\/(receipts|export|openapi|docs|groups\/\d+\/export)/;
 
 self.addEventListener("install", (ev) => {
-  const files = ["split.js", "core.js", "spaces.js", "expense.js", "stats.js", "app.js", "style.css"].map((f) => `static/${f}?v=1`);
+  const files = ["split.js", "core.js", "spaces.js", "expense.js", "stats.js", "guide.js", "app.js", "style.css"].map((f) => `static/${f}?v=1`);
   ev.waitUntil(caches.open(SHELL).then((c) => c.addAll(["./", ...files])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (ev) => {

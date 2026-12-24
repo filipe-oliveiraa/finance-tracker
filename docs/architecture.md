@@ -33,7 +33,7 @@ GitHub: filipe-oliveiraa/finance-tracker ── CI ──▶ ghcr.io/filipe-oliv
 | `finance/app/system.py` | Router: `/api/config`, `/healthz` |
 | `finance/app/main.py` | Wires it: network guard, cache headers, pages with the version stamped in, Swagger UI, hourly task for repeating expenses |
 | `finance/app/backup.py` | Consistent copy before every HA backup |
-| `finance/app/static/` | The frontend, scripts loaded in order sharing one scope: `split.js` (same rules as `money.py`, for the preview), `core.js` (API client, money text, outbox, sheets), `spaces.js`, `expense.js`, `stats.js`, `app.js` (router, start). `sw.js` is the service worker |
+| `finance/app/static/` | The frontend, scripts loaded in order sharing one scope: `split.js` (same rules as `money.py`, for the preview), `core.js` (API client, money text, outbox, sheets), `spaces.js`, `expense.js`, `stats.js`, `guide.js` ("How to use"), `app.js` (router, start). `sw.js` is the service worker |
 | `tools/` | `release.py` (versions from commits), `gen_openapi.py`, `icon/draw_icon.py` |
 | `tests/` | `test_api.py`, `test_money.py`, `test_split_parity.py` (Python against JS), `test_release.py`, `e2e.py` with `ux_audit.js` |
 

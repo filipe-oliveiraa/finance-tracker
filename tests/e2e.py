@@ -277,13 +277,25 @@ def main():
             page.locator("#q").fill("ginasio")
             expect(view).to_contain_text("Nothing found")
 
+            # The guide, from Me: the split example uses the real rules
+            page.goto(base + "#/me")
+            page.get_by_role("link", name="How to use").click()
+            page.get_by_role("radio", name="Items").click()
+            expect(page.locator("#g-result")).to_contain_text(re.compile("24,00.*18,00.*18,00"))
+            page.locator("[data-jump=undo]").click()
+            page.wait_for_timeout(900)
+            shot("guide-jump")
+            page.screenshot(path=f"{args.shots}/guide-full.png", full_page=True) if args.shots else None
+
             # Accessibility floor in light and dark: 44 px targets, readable contrast, names, no sideways scroll
             for scheme in ("light", "dark"):
                 page.emulate_media(color_scheme=scheme)
-                for route_ in ("#/", "#/stats", "#/search", "#/me", "#/me/categories", "#/me/deleted", f"#/g/{gid}",
+                for route_ in ("#/", "#/stats", "#/search", "#/me", "#/me/categories", "#/me/deleted", "#/me/guide", f"#/g/{gid}",
                                f"#/g/{gid}/balances", f"#/g/{gid}/stats", f"#/g/{gid}/settings", f"#/g/{gid}/history"):
                     page.goto(base + route_)
                     audit(f"{scheme} {route_}")
+                    if route_ in ("#/me", "#/me/guide"):
+                        shot(f"{route_[2:].replace('/', '-')}-{scheme}")
                 page.goto(base + f"#/g/{gid}")
                 page.locator("#add").click()
                 sheet.locator("[data-panel=split]").click()

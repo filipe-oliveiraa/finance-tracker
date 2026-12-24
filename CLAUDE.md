@@ -22,7 +22,7 @@ Expenses web app for Filipe and Sofia, shipped as a Home Assistant add-on on Fil
    ```
    (In the cloud session add `--chrome /usr/bin/google-chrome` to e2e if Playwright's browser is missing.)
 7. Look at the result: `tests/e2e.py --shots DIR` takes 390x844 screenshots. Check them, light and dark. Do not ship blind.
-8. Update docs in the same commit: `features.md` for anything a user notices, `decisions.md` for a choice made or reversed, `backlog.md` (add ideas, remove done ones), `architecture.md` for structure, data or CI, `runbook.md` for anything Filipe has to do by hand.
+8. Update docs in the same commit: `guide.js` ("How to use" in the app) when a main flow or a button name changes; `features.md` for anything a user notices, `decisions.md` for a choice made or reversed, `backlog.md` (add ideas, remove done ones), `architecture.md` for structure, data or CI, `runbook.md` for anything Filipe has to do by hand.
 9. Commit with Conventional Commits, because CI derives the version from them: `feat:` (minor), `fix:`/`perf:` (patch), `feat!:` or `BREAKING CHANGE:` in the body (major; minor while 0.x). `docs:`, `test:`, `ci:`, `chore:`, `refactor:`, `style:` do not release. Write the subject for the changelog reader (HA shows it). Never edit `version` in `finance/config.yaml` or `finance/CHANGELOG.md` by hand.
 10. Push to `main` (small, safe) or a branch + PR (risky: schema, money rules, access). Watch CI until green: `test`, `e2e`, `container`, `release`. Pull before your next change: the release bot commits to `main`. Red means read the log, fix, push again.
 11. Tell Filipe what changed, the new version, that HA will show "Update", and what to try on the phone.
@@ -42,7 +42,7 @@ Expenses web app for Filipe and Sofia, shipped as a Home Assistant add-on on Fil
 
 ## 4. Gotchas
 - `location.hash` set to the current hash does not fire `hashchange`: call `route()`. Routes are queued so an older page never lands over a newer one.
-- Frontend files share one global scope and load in order: `split.js`, `core.js`, `spaces.js`, `expense.js`, `stats.js`, `app.js`. A new file also goes in `index.html` and in the `sw.js` install list.
+- Frontend files share one global scope and load in order: `split.js`, `core.js`, `spaces.js`, `expense.js`, `stats.js`, `guide.js`, `app.js`. A new file also goes in `index.html` and in the `sw.js` install list.
 - HTTPS only exists when the add-on has its own Tailscale node (`run.sh`). The service worker (offline opening) needs it; under HA ingress there is only the outbox.
 - `lan_access` is off by default. In Docker outside HA (CI, a laptop) the caller is Docker's gateway, so requests get 403 unless `lan_access` is true.
 - 172.30.32.1 (Docker's gateway) is not trusted: IPv6 devices on the home network appear as it.

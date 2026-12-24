@@ -17,7 +17,7 @@ async function viewMe() {
     <p>${c.you ? `You are signed in as ${esc(c.you)} by ${location.protocol === "https:" ? "Tailscale" : "Home Assistant"}. Your personal space is closed to everybody else.` : "The app takes your word for who you are. To close your personal space for real, fill in “logins” in the add-on options."}</p>
     ${!location.pathname.includes("ingress") && location.protocol !== "https:" && c.https_url ? `<p>Open <a class="inline-link" href="${esc(c.https_url)}">${esc(c.https_url)}</a> instead: it also works offline.</p>` : ""}
     ${c.you ? "" : `<button class="btn" data-a="switch">I am somebody else</button>`}
-    <p class="dim small">Version ${esc(c.version)}. <a class="inline-link" href="api/docs" target="_blank" rel="noopener">API documentation</a></p>`;
+    <div class="foot"><a class="inline-link" href="#/me/guide">How to use</a><a class="inline-link" href="api/docs" target="_blank" rel="noopener">API documentation</a><span class="dim">Version ${esc(c.version)}</span></div>`;
   view.onclick = (ev) => { if (ev.target.closest("[data-a=switch]")) { S.user = null; S.groups = []; store.set("user", null); viewWho(); } };
 }
 async function viewCategories() {
@@ -61,7 +61,7 @@ async function render() {
       if (b === "settings") await viewSpaceSettings(a); else if (b === "history") await viewHistory(a); else await viewSpace(a, b);
     } else if (page === "stats") await viewSpending(a);
     else if (page === "search") await viewSearch(a, b);
-    else if (page === "me") await (a === "categories" ? viewCategories() : a === "deleted" ? viewDeleted() : viewMe());
+    else if (page === "me") await (a === "categories" ? viewCategories() : a === "deleted" ? viewDeleted() : a === "guide" ? viewGuide() : viewMe());
     else await viewHome();
   } catch (e) {
     console.error(e);
