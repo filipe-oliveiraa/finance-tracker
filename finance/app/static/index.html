@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12171f" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png?v=1">
+  <link rel="icon" href="static/icons/icon-192.png?v=1">
+  <link rel="stylesheet" href="static/style.css?v=1">
+  <title>Finance</title>
+</head>
+<body>
+  <div id="note" class="note hidden" role="status"></div>
+  <main id="view"></main>
+  <nav id="tabs" class="tabs hidden" aria-label="Main">
+    <a href="#/" data-tab="home">Home</a>
+    <a href="#/stats" data-tab="stats">Spending</a>
+    <button id="add" class="add" aria-label="Add expense"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <a href="#/search" data-tab="search">Search</a>
+    <a href="#/me" data-tab="me">Me</a>
+  </nav>
+  <div id="sheet" class="sheet hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <!-- Classic scripts sharing one global scope, in this order: split rules, helpers, spaces, expenses, spending, router -->
+  <script src="static/split.js?v=1"></script>
+  <script src="static/core.js?v=1"></script>
+  <script src="static/spaces.js?v=1"></script>
+  <script src="static/expense.js?v=1"></script>
+  <script src="static/stats.js?v=1"></script>
+  <script src="static/app.js?v=1"></script>
+</body>
+</html>

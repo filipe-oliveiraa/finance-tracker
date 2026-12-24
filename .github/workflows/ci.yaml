@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Force a release even without feat/fix commits
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q -r finance/requirements.txt pytest httpx ruff==0.16.9
+      - name: Lint Python
+        run: ruff check finance tests tools
+      - name: Check JavaScript syntax
+        run: for f in finance/app/static/*.js; do node --check "$f" || exit 1; done
+      - name: Tests
+        run: pytest -q
+      - name: Commit messages follow Conventional Commits (warning only)
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch -q --depth=50 origin "${GITHUB_REF}" || true
+          range="${BEFORE}..${GITHUB_SHA}"; git cat-file -e "${BEFORE}" 2>/dev/null || range="-1 ${GITHUB_SHA}"
+          git log --no-merges --format=%s $range | while read -r s; do
+            echo "$s" | grep -qE '^[a-z]+(\([^)]+\))?!?: .+' || echo "::warning::Not a Conventional Commit, ignored for versioning: $s"
+          done
+      - name: Add-on config lint
+        uses: frenck/action-addon-linter@v2
+        with:
+          path: ./finance
+
+  e2e:
+    # A phone-sized headless browser adds, splits and settles expenses, including a dropped connection.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q -r finance/requirements.txt playwright && python -m playwright install --with-deps chromium
+      - name: End-to-end
+        run: python tests/e2e.py --shots /tmp/shots
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: /tmp/shots
+          if-no-files-found: ignore
+
+  container:
+    # Builds the add-on image for amd64 and checks it starts, with and without a (bogus) Tailscale key.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: docker build -t finance:ci finance
+      - name: Starts without Tailscale
+        run: |
+          mkdir -p /tmp/d1 && echo '{"users":["Filipe","Sofia"],"lan_access":true}' > /tmp/d1/options.json
+          docker run -d --init --name g1 -v /tmp/d1:/data -p 18098:8098 finance:ci
+          for i in $(seq 1 30); do curl -fsS localhost:18098/healthz && break; sleep 1; done
+          curl -fsS localhost:18098/api/config | tee /dev/stderr | jq -e '.https_url == null'
+          docker exec g1 tailscale version
+      - name: The home network is blocked by default, and forged headers do not open it
+        run: |
+          mkdir -p /tmp/d3 && echo '{"users":["Filipe"]}' > /tmp/d3/options.json
+          docker run -d --init --name g3 -v /tmp/d3:/data -p 18101:8098 finance:ci
+          for i in $(seq 1 30); do docker exec g3 wget -qO- http://127.0.0.1:8098/healthz && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:18101/api/config)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 127.0.0.1' localhost:18101/api/config)" = 403
+      - name: Stops cleanly (exit 0 on SIGTERM, as the Supervisor expects)
+        run: |
+          docker stop g1
+          test "$(docker inspect -f '{{.State.ExitCode}}' g1)" = 0
+      - name: Still serves the app when the Tailscale login fails
+        run: |
+          mkdir -p /tmp/d2 && echo '{"users":["Filipe"],"tailscale_authkey":"tskey-auth-bogus","tailscale_hostname":"finance-ci","lan_access":true}' > /tmp/d2/options.json
+          docker run -d --init --name g2 -v /tmp/d2:/data -p 18100:8098 finance:ci
+          for i in $(seq 1 90); do curl -fsS localhost:18100/healthz && break; sleep 1; done
+          curl -fsS localhost:18100/healthz
+          docker logs g2 2>&1 | tail -20
+
+  release:
+    # Versions come from the commits: feat -> minor, fix/perf -> patch, "!" or BREAKING CHANGE -> major.
+    # Builds and pushes the arm64 image, then commits the bump + changelog, tags vX.Y.Z and creates a GitHub release.
+    # HA shows "Update" on the add-on once the new config.yaml is on main.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [test, e2e, container]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Plan the version
+        id: plan
+        run: python tools/release.py apply --force "${{ inputs.bump || 'none' }}" | tee -a "$GITHUB_OUTPUT"
+      - name: Nothing to release
+        if: steps.plan.outputs.bump == 'none'
+        run: echo "::notice::No feat/fix/breaking commits since the last tag. Nothing published."
+      - uses: docker/login-action@v3
+        if: steps.plan.outputs.bump != 'none'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-qemu-action@v3
+        if: steps.plan.outputs.bump != 'none'
+      - uses: docker/setup-buildx-action@v3
+        if: steps.plan.outputs.bump != 'none'
+      - name: Build and push the image
+        if: steps.plan.outputs.bump != 'none'
+        uses: docker/build-push-action@v6
+        with:
+          context: finance
+          platforms: linux/arm64
+          push: true
+          build-args: BUILD_VERSION=${{ steps.plan.outputs.version }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/finance-tracker-aarch64:${{ steps.plan.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/finance-tracker-aarch64:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Commit, tag and publish the release
+        if: steps.plan.outputs.bump != 'none'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add finance/config.yaml finance/CHANGELOG.md
+          git commit -m "chore(release): ${TAG} [skip ci]"
+          git tag -a "${TAG}" -m "${TAG}"
+          git push origin HEAD:main "${TAG}"
+          gh release create "${TAG}" --title "${TAG}" --notes-file /tmp/release-notes.md

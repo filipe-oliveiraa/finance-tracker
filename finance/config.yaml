@@ -1,0 +1,37 @@
+name: Finance Tracker
+version: "0.0.0"
+slug: finance_tracker
+description: Split expenses, track personal and couple spending. Local, no cloud.
+url: https://github.com/filipe-oliveiraa/finance-tracker
+arch:
+  - aarch64
+image: ghcr.io/filipe-oliveiraa/finance-tracker-{arch}
+backup_pre: python -m app.backup
+backup_exclude:
+  - "*.db-wal"
+  - "*.db-shm"
+  - "*.tmp"
+ingress: true
+ingress_port: 8098
+panel_icon: mdi:cash-multiple
+panel_title: Finance
+ports:
+  8098/tcp: 8098
+ports_description:
+  8098/tcp: Web app (blocked for the home network unless lan_access is on)
+options:
+  users:
+    - Filipe
+    - Sofia
+  logins: []
+  tailscale_authkey: ""
+  tailscale_hostname: finance
+  lan_access: false
+schema:
+  users:
+    - str
+  logins:
+    - match(^[^=]+=.+$)
+  tailscale_authkey: password?
+  tailscale_hostname: match(^[a-z0-9-]{1,40}$)?
+  lan_access: bool

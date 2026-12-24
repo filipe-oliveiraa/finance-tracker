@@ -1,0 +1,305 @@
+"""End-to-end test: a phone-sized browser adds, splits and settles expenses, including with no connection.
+
+Usage: python tests/e2e.py [--chrome /path/to/chrome] [--shots DIR]
+Starts the app on a free port with a throwaway data folder, drives it with Playwright, exits non-zero on failure.
+"""
+import argparse
+import json
+import os
+import re
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import zlib
+from datetime import date, timedelta
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+AUDIT_JS = (Path(__file__).parent / "ux_audit.js").read_text()
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def png(path, w=60, h=90):
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    raw = b"".join(b"\0" + bytes([200, 200, 190]) * w for _ in range(h))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def seed(base):
+    """A few months of history, so charts and lists have something to show."""
+    def call(method, path, body=None, user="Filipe"):
+        sep = "&" if "?" in path else "?"
+        r = urllib.request.Request(f"{base}api/{path}{sep}user={user}", method=method,
+                                   data=json.dumps(body).encode() if body else None, headers={"Content-Type": "application/json"})
+        return json.load(urllib.request.urlopen(r))
+    us, me = call("GET", "groups")
+    ids = {m["name"]: m["id"] for m in us["members"]}
+    today = date.today()
+    for back in range(5):
+        first = (today.replace(day=1) - timedelta(days=30 * back)).replace(day=1)
+        for title, category, amount, who in (("Continente", "groceries", 8640 + 910 * back, "Filipe"),
+                                             ("Luz EDP", "bills", 5410, "Sofia"),
+                                             ("Jantar Tasca", "restaurants", 3850 - 300 * back, "Sofia")):
+            call("POST", f"groups/{us['id']}/expenses", {"title": title, "category": category, "amount": amount,
+                                                         "day": first.isoformat(), "paid": [{"member_id": ids[who]}]})
+        call("POST", f"groups/{me['id']}/expenses", {"title": "Ginásio", "category": "sport", "amount": 3500,
+                                                     "day": first.isoformat(), "paid": [{"member_id": me["me"]}]})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chrome")
+    ap.add_argument("--shots")
+    args = ap.parse_args()
+    port, data = free_port(), tempfile.mkdtemp()
+    env = {**os.environ, "DATA_DIR": data, "FIN_USERS": "Filipe,Sofia"}
+    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--no-proxy-headers"],
+                              cwd=ROOT / "finance", env=env)
+    base = f"http://127.0.0.1:{port}/"
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(base + "healthz")
+                break
+            except OSError:
+                time.sleep(0.25)
+        seed(base)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(**({"executable_path": args.chrome} if args.chrome else {}))
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light")
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            view, sheet, toast = page.locator("#view"), page.locator("#sheet"), page.locator("#toast")
+
+            def shot(name):
+                if args.shots:
+                    Path(args.shots).mkdir(parents=True, exist_ok=True)
+                    page.wait_for_timeout(250)
+                    page.screenshot(path=f"{args.shots}/{name}.png")
+
+            problems = []
+
+            def audit(where):
+                page.wait_for_timeout(300)
+                found = page.evaluate(AUDIT_JS)
+                # Month columns are 30 px wide but 142 tall, and the arrows above do the same
+                found["small"] = [x for x in found["small"] if not x.startswith("button.col ")]
+                bad = {k: v for k, v in found.items() if v}
+                if bad:
+                    problems.append(f"{where}: {bad}")
+
+            page.goto(base)
+            page.get_by_role("button", name="Filipe").click()
+            expect(view).to_contain_text("Your spending in")
+            expect(view).to_contain_text(re.compile(r"(Sofia owes you|You owe Sofia)"))
+            shot("home")
+
+            # The fast path: +, amount, title, Save. The category follows the title
+            page.locator("#add").click()
+            page.locator("#x-amount").fill("32,50")
+            page.locator("#x-title").fill("Farmácia Rego")
+            expect(page.locator("#x-cat")).to_have_value("health")
+            expect(page.locator("#x-result")).to_contain_text("16,25")
+            shot("add")
+            sheet.locator(".gold").click()
+            expect(toast).to_contain_text("Saved")
+
+            # A trip with people who do not use the app
+            page.goto(base + "#/")
+            page.get_by_role("button", name="New trip or group").click()
+            page.locator("#g-name").fill("Algarve")
+            sheet.get_by_role("button", name="Sofia").click()
+            for n in ("Rui", "Ana"):
+                page.locator("#g-person").fill(n)
+                sheet.get_by_role("button", name="Add", exact=True).click()
+            shot("new-group")
+            sheet.get_by_role("button", name="Create").click()
+            expect(view).to_contain_text("No expenses here yet")
+            trip = page.url
+
+            # Your part typed, the rest worked out; then a restaurant bill by items with a tip
+            page.locator("#add").click()
+            page.locator("#x-amount").fill("100")
+            page.locator("#x-title").fill("Supermercado")
+            sheet.get_by_role("button", name="equally").click()
+            sheet.get_by_role("radio", name="Amount").click()
+            page.locator("[data-val]").nth(0).fill("40")
+            expect(page.locator("[data-part]")).to_have_text([re.compile("40,00"), *[re.compile("20,00")] * 3])
+            shot("split-amounts")
+            sheet.locator(".gold").click()
+            expect(view).to_contain_text("you lent")
+            page.locator("#add").click()
+            page.locator("#x-amount").fill("44")
+            page.locator("#x-title").fill("Marisqueira")
+            sheet.get_by_role("button", name="you", exact=True).click()
+            sheet.get_by_role("button", name="Rui").click()
+            sheet.locator("[data-panel=split]").click()
+            sheet.get_by_role("radio", name="Items").click()
+            page.locator("[data-iname='0']").fill("Arroz")
+            page.locator("[data-iamount='0']").fill("30")
+            sheet.locator("[data-iwho]").nth(2).click()
+            sheet.get_by_role("button", name="Add item").click()
+            page.locator("[data-iname='1']").fill("Vinho")
+            page.locator("[data-iamount='1']").fill("10")
+            sheet.locator("[data-iwho]").nth(4).click()
+            expect(page.locator("#x-result")).to_contain_text(re.compile("You 11,00.*Rui 33,00"))
+            shot("split-items")
+            sheet.locator(".gold").click()
+            expect(view).to_contain_text("Rui paid 44,00")
+
+            # Percentages saved as a split, another currency with what the bank charged
+            page.locator("#add").click()
+            page.locator("#x-amount").fill("50")
+            page.locator("#x-cur").select_option("USD")
+            page.locator("#x-charged").fill("46,20")
+            page.locator("#x-title").fill("Loja no aeroporto")
+            expect(page.locator("#x-fx")).to_contain_text("1 USD = 0,9240 EUR")
+            sheet.locator("[data-panel=split]").click()
+            sheet.get_by_role("radio", name="%").click()
+            page.locator("[data-val]").nth(0).fill("60")
+            expect(page.locator("#x-result")).to_contain_text("60, not 100")
+            page.locator("[data-val]").nth(1).fill("40")
+            page.once("dialog", lambda d: d.accept("60/40"))
+            sheet.get_by_role("button", name="Save this split").click()
+            expect(sheet.get_by_role("button", name="60/40")).to_be_visible()
+            shot("currency")
+            sheet.locator(".gold").click()
+            expect(view).to_contain_text("18,48")                    # 40% of the 46,20 euros charged
+            shot("trip")
+
+            # No connection: kept on the phone, sent once it is back, saved only once
+            page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
+            page.reload()
+            expect(view).to_contain_text("Loja no aeroporto")
+            ctx.set_offline(True)
+            page.locator("#add").click()
+            page.locator("#x-cur").select_option("EUR")
+            page.locator("#x-amount").fill("12")
+            page.locator("#x-title").fill("Portagem")
+            sheet.locator(".gold").click()
+            expect(view).to_contain_text("Not sent yet")
+            expect(page.locator("#note")).to_contain_text("1 expense to send")
+            page.reload()                                            # the app itself opens with no connection
+            expect(view).to_contain_text("Portagem")
+            expect(view).to_contain_text("Marisqueira")
+            expect(page.locator("#note")).to_contain_text("Offline")
+            shot("offline")
+            ctx.set_offline(False)
+            page.evaluate("Outbox.flush()")
+            expect(view).not_to_contain_text("Not sent yet")
+            expect(page.locator(".row-btn", has_text="Portagem")).to_have_count(1)
+            expect(page.locator("#note")).to_be_hidden()
+
+            # Details, receipt, edit, delete and undo
+            page.locator(".row-btn", has_text="Marisqueira").click()
+            expect(sheet).to_contain_text("Arroz")
+            png(Path(data) / "r.png")
+            page.locator("#d-file").set_input_files(str(Path(data) / "r.png"))
+            expect(sheet.locator(".thumbs img")).to_have_count(1)
+            shot("details")
+            audit("details")
+            sheet.get_by_role("button", name="Edit").click()
+            page.locator("#x-amount").fill("48")
+            sheet.locator(".gold").click()
+            expect(view).to_contain_text("Rui paid 48,00")
+            page.locator(".row-btn", has_text="Portagem").click()
+            sheet.get_by_role("button", name="Delete").click()
+            expect(page.locator(".row-btn", has_text="Portagem")).to_have_count(0)
+            toast.get_by_role("button", name="Undo").click()
+            expect(page.locator(".row-btn", has_text="Portagem")).to_have_count(1)
+
+            # Balances and settling up until nobody owes anything
+            view.get_by_role("tab", name="Balances").click()
+            expect(view).to_contain_text("To settle up")
+            shot("balances")
+            audit("balances")
+            page.locator("[data-member]").nth(0).click()
+            expect(sheet).to_contain_text("Your share of everything")
+            shot("member")
+            sheet.get_by_role("button", name="Close").click()
+            for _ in range(5):
+                if not page.locator("[data-pay]").count():
+                    break
+                page.locator("[data-pay]").first.click()
+                sheet.get_by_role("button", name="Record the payment").click()
+                expect(toast).to_contain_text("Payment recorded")
+                page.wait_for_timeout(500)
+            expect(view).to_contain_text("Everybody is settled up")
+            view.get_by_role("tab", name="Spending").click()
+            expect(view).to_contain_text("By person")
+            shot("trip-stats")
+
+            # Undo from the history; the CSV and the PDF come out
+            page.goto(trip + "/history")
+            expect(view).to_contain_text("You added Supermercado")
+            shot("history")
+            gid = trip.rsplit("/", 1)[1]
+            page.goto(trip + "/settings")
+            page.get_by_role("radio", name="Who owes whom").click()
+            expect(view).to_contain_text("Straight from the expenses")
+            shot("settings")
+            for ext in ("csv", "pdf"):
+                assert page.request.get(f"{base}api/groups/{gid}/export.{ext}?user=Filipe").ok
+
+            # Spending: my share over every space; a category opens its expenses
+            page.locator('#tabs a[data-tab="stats"]').click()
+            expect(view).to_contain_text("By space")
+            shot("spending")
+            page.get_by_role("radio", name="The two of you").click()
+            expect(view).to_contain_text("whoever paid")
+            page.get_by_role("radio", name="Yours").click()
+            view.locator(".hb", has_text="Groceries").first.click()
+            expect(view).to_contain_text("found")
+            shot("search")
+
+            # Sofia sees the shared spaces, never Filipe's personal one
+            page.goto(base + "#/me")
+            page.get_by_role("button", name="I am somebody else").click()
+            page.get_by_role("button", name="Sofia").click()
+            page.goto(base + "#/")
+            expect(view).to_contain_text("Algarve")
+            expect(view).to_contain_text("Only you see this")
+            page.goto(base + "#/search")
+            page.locator("#q").fill("ginasio")
+            expect(view).to_contain_text("Nothing found")
+
+            # Accessibility floor in light and dark: 44 px targets, readable contrast, names, no sideways scroll
+            for scheme in ("light", "dark"):
+                page.emulate_media(color_scheme=scheme)
+                for route_ in ("#/", "#/stats", "#/search", "#/me", "#/me/categories", "#/me/deleted", f"#/g/{gid}",
+                               f"#/g/{gid}/balances", f"#/g/{gid}/stats", f"#/g/{gid}/settings", f"#/g/{gid}/history"):
+                    page.goto(base + route_)
+                    audit(f"{scheme} {route_}")
+                page.goto(base + f"#/g/{gid}")
+                page.locator("#add").click()
+                sheet.locator("[data-panel=split]").click()
+                sheet.get_by_role("button", name="Note, receipt, repeat, income").click()
+                audit(f"{scheme} add")
+                shot(f"add-{scheme}")
+                sheet.get_by_role("button", name="Cancel").click()
+            page.goto(base + "#/")
+            shot("home-dark")
+            assert not problems, "\n".join(problems)
+            assert not errors, errors
+            browser.close()
+        print("e2e OK")
+    finally:
+        server.terminate()
+
+
+if __name__ == "__main__":
+    main()

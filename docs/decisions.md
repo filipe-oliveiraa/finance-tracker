@@ -1,0 +1,32 @@
+# Decisions
+
+Newest first within each section. Add a line when a choice is made or reversed, with the reason.
+
+## Product
+- **Simplicity decides** (2026-12-24, Filipe: "simplicidade e usability são princípios super importantes"). Adding is amount, what for, Save. Options sit behind one tap. No dialogs: Undo instead.
+- **One app for shared, couple and personal** (2026-12-24). "What did I really spend" needs all three: only your share of a dinner is your spending.
+- **What other apps charge for is simply here** (2026-12-24): exports, statistics, saved splits, currencies, receipts, item splits, search, no daily limit.
+- **Type what the bank charged.** Reference rates never match a card statement; the typed amount wins over any rate.
+- **People without the app are only names.** No invitations or accounts. They get a text summary or a PDF.
+- **Fewest payments by default**, "Who owes whom" as a setting of the space, not on the balances page: it is chosen once.
+- **Personal income is not negative spending.** A salary shows apart; a shared refund does lower the spending.
+- **UI in English**, like gym-tracker. Titles are whatever people type, and the category guess knows Portuguese words.
+
+## Money
+- **Integers in minor units, entries that add up to the total** (2026-12-24). Balances are zero-sum by construction instead of by care.
+- **The extra cent rotates.** Always giving it to the first person is unfair over a year.
+- **The rules exist twice**, `money.py` and `split.js`, so the preview works offline and is instant. A test compares them on random splits. Alternative: ask the server while typing; slower, and dead on a plane.
+- **True minimum of payments up to 12 people.** The usual greedy method sometimes gives one payment too many.
+
+## Technology
+- **Same stack as gym-tracker** (2026-12-24): FastAPI, SQLite, vanilla JS, HA add-on, releases from commits. One thing to know, and backups and updates come free.
+- **Own app instead of an existing one**: Actual Budget (already on the Pi) does budgets, not splits and debts; Spliit and similar do splits, not personal spending, and add another stack to keep.
+- **Service worker**, unlike gym-tracker: abroad there is often no connection at all, and here HTTPS is part of the normal install.
+- **Response models only document and test** (`schemas.py`). Enforcing them at runtime could turn a harmless extra field into an error on the phone.
+- **Frankfurter for rates**: central bank data, free, no key.
+
+## Security
+- **The home Wi-Fi is blocked by default** (2026-12-24). Guests share it. Access is Tailscale or the HA login.
+- **Identity from the network, no passwords.** Tailscale and HA already know who is calling. Their headers count only from their own proxies.
+- **Docker's gateway is not trusted** (2026-12-24): IPv6 devices on the LAN reach the port through it and would pass for the Supervisor network. Cost: the plain `http://<pi>:8098` may not work over the HA Tailscale add-on either; the HTTPS address is the way in.
+- **Public repo, private data**: code and docs only. No emails, tailnet name, exports or screenshots with real data.

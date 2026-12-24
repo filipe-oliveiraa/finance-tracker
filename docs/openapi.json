@@ -1,0 +1,4643 @@
+{
+  "components": {
+    "schemas": {
+      "Category": {
+        "additionalProperties": false,
+        "properties": {
+          "emoji": {
+            "title": "Emoji",
+            "type": "string"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "emoji",
+          "position",
+          "hidden"
+        ],
+        "title": "Category",
+        "type": "object"
+      },
+      "CategoryAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Amount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount"
+        ],
+        "title": "CategoryAmount",
+        "type": "object"
+      },
+      "CategoryIn": {
+        "properties": {
+          "emoji": {
+            "default": "\ud83d\udcb6",
+            "maxLength": 8,
+            "title": "Emoji",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CategoryIn",
+        "type": "object"
+      },
+      "CategoryPatch": {
+        "properties": {
+          "emoji": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "CategoryPatch",
+        "type": "object"
+      },
+      "Config": {
+        "additionalProperties": false,
+        "properties": {
+          "https_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The add-on's own HTTPS address, when it has a Tailscale login",
+            "title": "Https Url"
+          },
+          "users": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Users",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "you": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who is calling, when Tailscale or Home Assistant proves it",
+            "title": "You"
+          }
+        },
+        "required": [
+          "users",
+          "you",
+          "https_url",
+          "version"
+        ],
+        "title": "Config",
+        "type": "object"
+      },
+      "Entry": {
+        "additionalProperties": false,
+        "properties": {
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "integer"
+          },
+          "paid": {
+            "description": "Minor units of the space's currency",
+            "title": "Paid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "member_id",
+          "paid",
+          "owed"
+        ],
+        "title": "Entry",
+        "type": "object"
+      },
+      "Event": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "delete",
+              "restore",
+              "space"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "description": "UTC, ISO 8601",
+            "examples": [
+              "2026-12-24T18:43:00+00:00"
+            ],
+            "title": "At",
+            "type": "string"
+          },
+          "can_undo": {
+            "title": "Can Undo",
+            "type": "boolean"
+          },
+          "detail": {
+            "description": "What changed, in words",
+            "title": "Detail",
+            "type": "string"
+          },
+          "expense_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expense Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "undone": {
+            "title": "Undone",
+            "type": "boolean"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: a repeating expense added itself",
+            "title": "User"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "user",
+          "expense_id",
+          "action",
+          "title",
+          "detail",
+          "undone",
+          "can_undo"
+        ],
+        "title": "Event",
+        "type": "object"
+      },
+      "Expense": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Minor units of `currency`, as typed",
+            "title": "Amount",
+            "type": "integer"
+          },
+          "base_amount": {
+            "description": "The same amount in the space's currency; balances use this one",
+            "title": "Base Amount",
+            "type": "integer"
+          },
+          "base_typed": {
+            "description": "`base_amount` was typed (what the bank charged), not calculated",
+            "title": "Base Typed",
+            "type": "boolean"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "UTC, ISO 8601",
+            "examples": [
+              "2026-12-24T18:43:00+00:00"
+            ],
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted At"
+          },
+          "entries": {
+            "description": "Per person. Both columns add up to `base_amount`",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "kind": {
+            "enum": [
+              "expense",
+              "income",
+              "transfer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "paid": {
+            "items": {
+              "$ref": "#/components/schemas/Paid"
+            },
+            "title": "Paid",
+            "type": "array"
+          },
+          "rate": {
+            "description": "1 `currency` = rate x space currency",
+            "title": "Rate",
+            "type": "number"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptInfo"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "recurring_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurring Id"
+          },
+          "split": {
+            "$ref": "#/components/schemas/Split"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "UTC, ISO 8601",
+            "examples": [
+              "2026-12-24T18:43:00+00:00"
+            ],
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "group_id",
+          "key",
+          "kind",
+          "title",
+          "note",
+          "category",
+          "day",
+          "amount",
+          "currency",
+          "rate",
+          "base_amount",
+          "base_typed",
+          "paid",
+          "split",
+          "recurring_id",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "deleted_at",
+          "entries",
+          "receipts"
+        ],
+        "title": "Expense",
+        "type": "object"
+      },
+      "ExpenseIn": {
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents) of `currency`",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "base_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the bank really charged, in the space's currency; wins over `rate`",
+            "title": "Base Amount"
+          },
+          "category": {
+            "default": "other",
+            "title": "Category",
+            "type": "string"
+          },
+          "currency": {
+            "default": "",
+            "description": "Empty = the space's currency",
+            "pattern": "^([A-Z]{3})?$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Made up by the client; sending it twice saves once",
+            "title": "Key"
+          },
+          "kind": {
+            "default": "expense",
+            "description": "income: money received and shared (a refund); transfer: one person pays another back",
+            "enum": [
+              "expense",
+              "income",
+              "transfer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "paid": {
+            "items": {
+              "$ref": "#/components/schemas/Paid"
+            },
+            "minItems": 1,
+            "title": "Paid",
+            "type": "array"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 `currency` = rate x space currency. Null = that day's reference rate",
+            "title": "Rate"
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repeat"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when creating: repeat from `day` on"
+          },
+          "split": {
+            "$ref": "#/components/schemas/Split",
+            "default": {
+              "items": [],
+              "members": [],
+              "mode": "equal",
+              "values": {}
+            }
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "day",
+          "amount",
+          "paid"
+        ],
+        "title": "ExpenseIn",
+        "type": "object"
+      },
+      "ExpenseList": {
+        "additionalProperties": false,
+        "properties": {
+          "expenses": {
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            },
+            "title": "Expenses",
+            "type": "array"
+          },
+          "total": {
+            "description": "Every match, not only this page",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "expenses"
+        ],
+        "title": "ExpenseList",
+        "type": "object"
+      },
+      "Export": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "exported": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Exported",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ExportSpace"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "user": {
+            "title": "User",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exported",
+          "user",
+          "groups",
+          "categories"
+        ],
+        "title": "Export",
+        "type": "object"
+      },
+      "ExportSpace": {
+        "additionalProperties": false,
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "created_at": {
+            "description": "UTC, ISO 8601",
+            "examples": [
+              "2026-12-24T18:43:00+00:00"
+            ],
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "examples": [
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "default_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Split"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Split new expenses start with; null = equally"
+          },
+          "emoji": {
+            "title": "Emoji",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "couple",
+              "personal",
+              "group"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "me": {
+            "description": "Your member id in this space",
+            "title": "Me",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberInfo"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recurring": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Recurring",
+            "type": "array"
+          },
+          "simplify": {
+            "description": "true: `plan` has the fewest payments; false: who owes whom",
+            "title": "Simplify",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "emoji",
+          "kind",
+          "currency",
+          "default_split",
+          "simplify",
+          "archived_at",
+          "created_by",
+          "created_at",
+          "me",
+          "members",
+          "recurring",
+          "entries"
+        ],
+        "title": "ExportSpace",
+        "type": "object"
+      },
+      "GroupIn": {
+        "properties": {
+          "currency": {
+            "default": "EUR",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "emoji": {
+            "default": "\ud83d\udc65",
+            "maxLength": 8,
+            "title": "Emoji",
+            "type": "string"
+          },
+          "members": {
+            "default": [],
+            "description": "Besides you, who is always in",
+            "items": {
+              "$ref": "#/components/schemas/MemberIn"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "GroupIn",
+        "type": "object"
+      },
+      "GroupPatch": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only while there are no expenses",
+            "title": "Currency"
+          },
+          "default_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Split"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Split new expenses start with; mode equal clears it"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "simplify": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "true: fewest payments; false: who owes whom, expense by expense",
+            "title": "Simplify"
+          }
+        },
+        "title": "GroupPatch",
+        "type": "object"
+      },
+      "Issue": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "Issue",
+        "type": "object"
+      },
+      "Item": {
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "members": {
+            "default": [],
+            "description": "Who had it; empty = everyone in the split",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "title": "Item",
+        "type": "object"
+      },
+      "Member": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "description": "false: left the space, kept for the old expenses",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "net": {
+            "description": "paid - owed + sent - received. Positive: the others owe them",
+            "title": "Net",
+            "type": "integer"
+          },
+          "owed": {
+            "description": "Their share of all expenses",
+            "title": "Owed",
+            "type": "integer"
+          },
+          "paid": {
+            "description": "Expenses paid, minor units of the space's currency",
+            "title": "Paid",
+            "type": "integer"
+          },
+          "pay_info": {
+            "description": "MB WAY number or IBAN",
+            "title": "Pay Info",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "received": {
+            "description": "Received back from others",
+            "title": "Received",
+            "type": "integer"
+          },
+          "sent": {
+            "description": "Paid back to others",
+            "title": "Sent",
+            "type": "integer"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The app user this is; null for people without the app",
+            "title": "User"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "user",
+          "pay_info",
+          "active",
+          "position",
+          "paid",
+          "owed",
+          "sent",
+          "received",
+          "net"
+        ],
+        "title": "Member",
+        "type": "object"
+      },
+      "MemberIn": {
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The app user this is; they see the space",
+            "title": "User"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MemberIn",
+        "type": "object"
+      },
+      "MemberInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "description": "false: left the space, kept for the old expenses",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pay_info": {
+            "description": "MB WAY number or IBAN",
+            "title": "Pay Info",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The app user this is; null for people without the app",
+            "title": "User"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "user",
+          "pay_info",
+          "active",
+          "position"
+        ],
+        "title": "MemberInfo",
+        "type": "object"
+      },
+      "MemberPatch": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "false: left the space (only when settled up)",
+            "title": "Active"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "pay_info": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MB WAY number or IBAN, shown when paying them back",
+            "title": "Pay Info"
+          }
+        },
+        "title": "MemberPatch",
+        "type": "object"
+      },
+      "MonthAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Amount",
+            "type": "integer"
+          },
+          "month": {
+            "examples": [
+              "2026-12"
+            ],
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "amount"
+        ],
+        "title": "MonthAmount",
+        "type": "object"
+      },
+      "Ok": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "Ok",
+        "type": "object"
+      },
+      "Paid": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minor units; null for a single payer = everything",
+            "title": "Amount"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "title": "Paid",
+        "type": "object"
+      },
+      "PersonAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "integer"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "member_id",
+          "paid",
+          "owed"
+        ],
+        "title": "PersonAmount",
+        "type": "object"
+      },
+      "Preset": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "split": {
+            "$ref": "#/components/schemas/Split"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "split"
+        ],
+        "title": "Preset",
+        "type": "object"
+      },
+      "PresetIn": {
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "split": {
+            "$ref": "#/components/schemas/Split"
+          }
+        },
+        "required": [
+          "name",
+          "split"
+        ],
+        "title": "PresetIn",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Issue"
+                },
+                "type": "array"
+              }
+            ],
+            "description": "A sentence to show the person, or the list of invalid fields",
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "Rate": {
+        "additionalProperties": false,
+        "properties": {
+          "rate": {
+            "title": "Rate",
+            "type": "number"
+          },
+          "rate_day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Rate Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate",
+          "rate_day"
+        ],
+        "title": "Rate",
+        "type": "object"
+      },
+      "ReceiptInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mime"
+        ],
+        "title": "ReceiptInfo",
+        "type": "object"
+      },
+      "Recurring": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "end_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Day"
+          },
+          "every": {
+            "title": "Every",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "next_day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Next Day",
+            "type": "string"
+          },
+          "start_day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Start Day",
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          },
+          "unit": {
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unit",
+          "every",
+          "start_day",
+          "next_day",
+          "end_day",
+          "active",
+          "template"
+        ],
+        "title": "Recurring",
+        "type": "object"
+      },
+      "RecurringPatch": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ],
+        "title": "RecurringPatch",
+        "type": "object"
+      },
+      "Repeat": {
+        "properties": {
+          "end_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Day"
+          },
+          "every": {
+            "default": 1,
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Every",
+            "type": "integer"
+          },
+          "unit": {
+            "default": "month",
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "title": "Repeat",
+        "type": "object"
+      },
+      "Space": {
+        "additionalProperties": false,
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "created_at": {
+            "description": "UTC, ISO 8601",
+            "examples": [
+              "2026-12-24T18:43:00+00:00"
+            ],
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "examples": [
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "default_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Split"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Split new expenses start with; null = equally"
+          },
+          "emoji": {
+            "title": "Emoji",
+            "type": "string"
+          },
+          "expenses": {
+            "description": "How many entries",
+            "title": "Expenses",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "couple",
+              "personal",
+              "group"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_currency": {
+            "description": "Currency of the last expense: the one to offer next",
+            "title": "Last Currency",
+            "type": "string"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "me": {
+            "description": "Your member id in this space",
+            "title": "Me",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "description": "Payments that settle everything",
+            "items": {
+              "$ref": "#/components/schemas/Transfer"
+            },
+            "title": "Plan",
+            "type": "array"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Preset"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "simplify": {
+            "description": "true: `plan` has the fewest payments; false: who owes whom",
+            "title": "Simplify",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "emoji",
+          "kind",
+          "currency",
+          "default_split",
+          "simplify",
+          "archived_at",
+          "created_by",
+          "created_at",
+          "me",
+          "members",
+          "plan",
+          "presets",
+          "expenses",
+          "last_day",
+          "last_currency"
+        ],
+        "title": "Space",
+        "type": "object"
+      },
+      "SpaceAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Amount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "amount"
+        ],
+        "title": "SpaceAmount",
+        "type": "object"
+      },
+      "SpaceStats": {
+        "additionalProperties": false,
+        "properties": {
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryAmount"
+            },
+            "title": "By Category",
+            "type": "array"
+          },
+          "by_person": {
+            "items": {
+              "$ref": "#/components/schemas/PersonAmount"
+            },
+            "title": "By Person",
+            "type": "array"
+          },
+          "months": {
+            "description": "Up to 12 months, ending in the last one with expenses",
+            "items": {
+              "$ref": "#/components/schemas/MonthAmount"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "total": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_category",
+          "by_person",
+          "months"
+        ],
+        "title": "SpaceStats",
+        "type": "object"
+      },
+      "Spending": {
+        "additionalProperties": false,
+        "properties": {
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryAmount"
+            },
+            "title": "By Category",
+            "type": "array"
+          },
+          "by_space": {
+            "items": {
+              "$ref": "#/components/schemas/SpaceAmount"
+            },
+            "title": "By Space",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "day": {
+            "title": "Day",
+            "type": "integer"
+          },
+          "income": {
+            "description": "Personal income of the month (salary); not part of `total`",
+            "title": "Income",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "months": {
+            "description": "12 months ending in `month`",
+            "items": {
+              "$ref": "#/components/schemas/MonthAmount"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "previous": {
+            "description": "The whole of last month",
+            "title": "Previous",
+            "type": "integer"
+          },
+          "running": {
+            "description": "The month is not over",
+            "title": "Running",
+            "type": "boolean"
+          },
+          "same_point": {
+            "description": "Last month up to the same day",
+            "title": "Same Point",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Total",
+            "type": "integer"
+          },
+          "unconverted": {
+            "description": "Expenses left out because no exchange rate was found",
+            "title": "Unconverted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "currency",
+          "total",
+          "income",
+          "previous",
+          "same_point",
+          "running",
+          "day",
+          "by_category",
+          "by_space",
+          "months",
+          "unconverted"
+        ],
+        "title": "Spending",
+        "type": "object"
+      },
+      "Split": {
+        "description": "How the amount is divided. See `money.split_amounts` for the rules.",
+        "properties": {
+          "items": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "members": {
+            "default": [],
+            "description": "People included; empty = every active member",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "mode": {
+            "default": "equal",
+            "enum": [
+              "equal",
+              "shares",
+              "percent",
+              "exact",
+              "items"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "description": "shares: weights; percent: percentages; exact: minor units",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "title": "Split",
+        "type": "object"
+      },
+      "Template": {
+        "additionalProperties": false,
+        "description": "What each repetition is created with: an expense without its day.",
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Amount",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Empty = the space's currency",
+            "title": "Currency",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "expense",
+              "income",
+              "transfer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "paid": {
+            "items": {
+              "$ref": "#/components/schemas/Paid"
+            },
+            "title": "Paid",
+            "type": "array"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when a fixed rate was typed; otherwise the rate of each day",
+            "title": "Rate"
+          },
+          "split": {
+            "$ref": "#/components/schemas/Split"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "note",
+          "category",
+          "amount",
+          "currency",
+          "paid",
+          "split"
+        ],
+        "title": "Template",
+        "type": "object"
+      },
+      "Title": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "last": {
+            "description": "Id of the last expense with it",
+            "title": "Last",
+            "type": "integer"
+          },
+          "n": {
+            "description": "Times used",
+            "title": "N",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "n",
+          "last"
+        ],
+        "title": "Title",
+        "type": "object"
+      },
+      "Transfer": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Amount",
+            "type": "integer"
+          },
+          "from": {
+            "description": "Member who pays",
+            "title": "From",
+            "type": "integer"
+          },
+          "to": {
+            "description": "Member who receives",
+            "title": "To",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "amount"
+        ],
+        "title": "Transfer",
+        "type": "object"
+      },
+      "Undone": {
+        "additionalProperties": false,
+        "properties": {
+          "expense_id": {
+            "title": "Expense Id",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "expense_id"
+        ],
+        "title": "Undone",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Shared and personal expenses for the household. Reachable only over the tailnet and Home Assistant ingress; the caller is identified by them when possible, otherwise by the `user` parameter.",
+    "title": "Finance Tracker API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/categories": {
+      "get": {
+        "operationId": "categories_api_categories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "title": "Response 200 Categories Api Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Categories",
+        "tags": [
+          "Expenses"
+        ]
+      },
+      "post": {
+        "operationId": "add_category_api_categories_post",
+        "parameters": [
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "title": "Response 200 Add Category Api Categories Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "New category",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/categories/{cid}": {
+      "patch": {
+        "operationId": "patch_category_api_categories__cid__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cid",
+            "required": true,
+            "schema": {
+              "title": "Cid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "title": "Response 200 Patch Category Api Categories  Cid  Patch",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Rename or hide a category",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/config": {
+      "get": {
+        "description": "`you` is who is calling when Tailscale or Home Assistant can prove it; then the app does not ask.",
+        "operationId": "config_api_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "People, who is calling, addresses, version",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/api/expenses": {
+      "get": {
+        "description": "`text` looks in title, note, people and amount, ignoring accents. `total` counts every match.",
+        "operationId": "list_expenses_api_expenses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Category",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Since",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Until",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deleted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Deleted",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Expenses of one space, or a search over all of them",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/expenses/{eid}": {
+      "delete": {
+        "operationId": "delete_expense_api_expenses__eid__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Delete an expense (can be restored)",
+        "tags": [
+          "Expenses"
+        ]
+      },
+      "get": {
+        "operationId": "get_expense_api_expenses__eid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "One expense",
+        "tags": [
+          "Expenses"
+        ]
+      },
+      "put": {
+        "description": "Replaces every field. `future`: a repeating expense also uses the new values from the next time on.",
+        "operationId": "put_expense_api_expenses__eid__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "future",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Future",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Change an expense",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/expenses/{eid}/receipts": {
+      "post": {
+        "description": "The body is the file itself (JPEG, PNG, WebP or PDF, up to 12 MB).",
+        "operationId": "add_receipt_api_expenses__eid__receipts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Over 12 MB"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not a photo or PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Attach a photo or PDF",
+        "tags": [
+          "Receipts"
+        ]
+      }
+    },
+    "/api/expenses/{eid}/restore": {
+      "post": {
+        "operationId": "restore_expense_api_expenses__eid__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Bring back a deleted expense",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/export.json": {
+      "get": {
+        "description": "Receipts are listed but not included (get each one from `/api/receipts/{id}`).",
+        "operationId": "export_json_api_export_json_get",
+        "parameters": [
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Export"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Everything a person can see, for scripts and safekeeping",
+        "tags": [
+          "Export"
+        ]
+      }
+    },
+    "/api/fx": {
+      "get": {
+        "description": "`rate_day` is earlier than `day` on weekends and holidays, when central banks publish nothing.",
+        "operationId": "get_rate_api_fx_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "title": "Day",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "base",
+            "required": true,
+            "schema": {
+              "title": "Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "quote",
+            "required": true,
+            "schema": {
+              "title": "Quote",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Reference exchange rate of a day",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/groups": {
+      "get": {
+        "description": "Only spaces this person is in. `net` per member: positive = the others owe them. Shared first, then by use.",
+        "operationId": "list_groups_api_groups_get",
+        "parameters": [
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Space"
+                  },
+                  "title": "Response 200 List Groups Api Groups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Spaces of a person, with balances",
+        "tags": [
+          "Spaces"
+        ]
+      },
+      "post": {
+        "operationId": "create_group_api_groups_post",
+        "parameters": [
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "New space",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}": {
+      "get": {
+        "operationId": "get_group_api_groups__gid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "One space: people, balances, payments to settle up",
+        "tags": [
+          "Spaces"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_group_api_groups__gid__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Change a space",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/events": {
+      "get": {
+        "description": "`can_undo` is true for the last change of each expense.",
+        "operationId": "list_events_api_groups__gid__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expense_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expense Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  "title": "Response 200 List Events Api Groups  Gid  Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "History: who did what, newest first",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/events/{eid}/undo": {
+      "post": {
+        "description": "Adding is undone by deleting, deleting by restoring, an edit by putting the old values back.",
+        "operationId": "undo_api_groups__gid__events__eid__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "eid",
+            "required": true,
+            "schema": {
+              "title": "Eid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Undone"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Undo a change",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/expenses": {
+      "post": {
+        "description": "Amounts are integers in minor units (cents). Send a `key` so a retry never adds it twice.",
+        "operationId": "add_expense_api_groups__gid__expenses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Add an expense, income or payment",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/api/groups/{gid}/export.csv": {
+      "get": {
+        "description": "`pt`: semicolons and decimal commas (Excel in Portuguese); `en`: commas and decimal points. One column per\nperson with the effect on their balance; each column adds up to that person's balance.",
+        "operationId": "export_csv_api_groups__gid__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "style",
+            "required": false,
+            "schema": {
+              "default": "pt",
+              "title": "Style",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "CSV file"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Spreadsheet of a space",
+        "tags": [
+          "Export"
+        ]
+      }
+    },
+    "/api/groups/{gid}/export.pdf": {
+      "get": {
+        "operationId": "export_pdf_api_groups__gid__export_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "PDF file"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Statement to send to people without the app",
+        "tags": [
+          "Export"
+        ]
+      }
+    },
+    "/api/groups/{gid}/members": {
+      "post": {
+        "operationId": "add_member_api_groups__gid__members_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Add a person",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/members/{mid}": {
+      "patch": {
+        "operationId": "patch_member_api_groups__gid__members__mid__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mid",
+            "required": true,
+            "schema": {
+              "title": "Mid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not possible in the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Rename, payment details, leave or return",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/presets": {
+      "post": {
+        "operationId": "add_preset_api_groups__gid__presets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Save a split to use again",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/presets/{pid}": {
+      "delete": {
+        "operationId": "delete_preset_api_groups__gid__presets__pid__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "title": "Pid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Forget a saved split",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/recurring": {
+      "get": {
+        "operationId": "list_recurring_api_groups__gid__recurring_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Recurring"
+                  },
+                  "title": "Response 200 List Recurring Api Groups  Gid  Recurring Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Repeating expenses",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/recurring/{rid}": {
+      "patch": {
+        "description": "What was already added stays. Resuming adds the ones missed meanwhile.",
+        "operationId": "patch_recurring_api_groups__gid__recurring__rid__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Recurring"
+                  },
+                  "title": "Response 200 Patch Recurring Api Groups  Gid  Recurring  Rid  Patch",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Stop or resume a repeating expense",
+        "tags": [
+          "Spaces"
+        ]
+      }
+    },
+    "/api/groups/{gid}/stats": {
+      "get": {
+        "description": "Everything, or one month (YYYY-MM). Payments between people are not spending; shared income lowers it.",
+        "operationId": "group_stats_api_groups__gid__stats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceStats"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Spending of a space",
+        "tags": [
+          "Statistics"
+        ]
+      }
+    },
+    "/api/receipts/{rid}": {
+      "delete": {
+        "operationId": "delete_receipt_api_receipts__rid__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Remove a receipt",
+        "tags": [
+          "Receipts"
+        ]
+      },
+      "get": {
+        "operationId": "get_receipt_api_receipts__rid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "The file",
+        "tags": [
+          "Receipts"
+        ]
+      }
+    },
+    "/api/spending": {
+      "get": {
+        "description": "`mine`: your share of shared expenses plus your personal ones. `shared`: the whole of what the couple's space\nspent. In euros; other currencies use the reference rate of the day. `same_point` is last month up to the same day,\na fair comparison while the month is still running.",
+        "operationId": "spending_api_spending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "mine",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spending"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "What a person really spent: their share, over every space",
+        "tags": [
+          "Statistics"
+        ]
+      }
+    },
+    "/api/titles": {
+      "get": {
+        "operationId": "titles_api_titles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Title"
+                  },
+                  "title": "Response 200 Titles Api Titles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Titles used before, most used first, with their category",
+        "tags": [
+          "Expenses"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "The app and its database answer",
+        "tags": [
+          "System"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Trips, the couple's space and personal spaces: people, balances, saved splits, repeating expenses, history with undo.",
+      "name": "Spaces"
+    },
+    {
+      "description": "Expenses, shared income and payments between people. Amounts are integers in minor units (cents).",
+      "name": "Expenses"
+    },
+    {
+      "description": "Photos and PDFs attached to an expense.",
+      "name": "Receipts"
+    },
+    {
+      "description": "Spending per space, and what a person really spent.",
+      "name": "Statistics"
+    },
+    {
+      "description": "CSV, PDF and JSON.",
+      "name": "Export"
+    },
+    {
+      "description": "App config and health.",
+      "name": "System"
+    }
+  ]
+}
