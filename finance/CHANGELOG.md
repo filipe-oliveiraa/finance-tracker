@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+### Features
+- Calmer sizes, and the whole expense form in sight above the keyboard
+
 ## 0.2.0
 ### Features
 - "How to use" guide inside the app, in Me next to the API documentation
