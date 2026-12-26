@@ -20,7 +20,7 @@ What you spent this month against last month up to the same day, the spaces with
 
 The rest has a default and one tap to change it: "Paid by **you** and split **equally**", category, date. Behind "Note, receipt, repeat, income": a note, photos or PDF of the receipt, repeating, and income or refund.
 
-- Everything fits above the iPhone keyboard. The strip at the bottom keeps the result ("16,25 € each") beside **Save**, and nothing hides behind it.
+- **Save** is at the top right of the form, so the keyboard never covers it, and every field fits in sight while you type.
 - **Paid by** one person or several, each with their part.
 - **Undo** shows after saving. No confirmation dialogs.
 - The space's last currency is offered first, so a trip abroad stays in its currency.

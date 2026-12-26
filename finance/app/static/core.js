@@ -175,12 +175,15 @@ const Sheet = {
   },
 };
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#sheet").classList.contains("hidden")) Sheet.leave(); });
-// The keyboard covers the bottom of the page on iPhone: keep the sheet, and its Save button, above it
+// The keyboard covers the bottom of the page on iPhone: keep the sheet above it. --glass is the bar with the arrows and
+// the tick that iOS 26 floats over the page above the keyboard (68 px), which visualViewport does not report
+const IOS = !!window.CSS?.supports?.("-webkit-touch-callout", "none");
 if (window.visualViewport) {
   const fit = () => {
     const v = window.visualViewport, st = document.documentElement.style;
-    st.setProperty("--vvh", `${v.height}px`);
-    st.setProperty("--kb", `${Math.max(0, window.innerHeight - v.height - v.offsetTop)}px`);
+    const kb = Math.max(0, window.innerHeight - v.height - v.offsetTop);
+    st.setProperty("--kb", `${kb}px`);
+    st.setProperty("--glass", IOS && kb > 100 ? "68px" : "0px");
   };
   window.visualViewport.addEventListener("resize", fit);
   window.visualViewport.addEventListener("scroll", fit);

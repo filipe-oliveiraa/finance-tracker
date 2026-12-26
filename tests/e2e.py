@@ -116,22 +116,22 @@ def main():
             expect(page.locator("#x-result")).to_contain_text("16,25")
             shot("add")
 
-            # With the iPhone keyboard open (it leaves about 460 px) every field is still in sight above the Save strip,
-            # and nothing moves under the finger while typing
-            page.set_viewport_size({"width": 390, "height": 460})
+            # An iPhone 15 on iOS 26 as measured on a real one: 793 px of page, 291 of keyboard, and a glass bar that floats over
+            # the last 68 px above it. Every field and Save stay in sight, and nothing moves under the finger while typing
+            page.set_viewport_size({"width": 393, "height": 793})
+            page.wait_for_timeout(200)
+            page.evaluate("document.documentElement.style.cssText = '--kb: 291px; --glass: 68px'")
             page.locator("#x-title").focus()
             tops = set()
             for text in ("F", "Contin", "Farmácia Rego"):
                 page.locator("#x-title").fill(text)
                 tops.add(round(page.locator("#x-title").bounding_box()["y"]))
             assert len(tops) == 1, f"the title field moves while typing: {tops}"
-            strip = page.locator(".save-bar").bounding_box()
-            assert strip["y"] + strip["height"] <= 461 and strip["height"] <= 70, strip
             head = page.locator(".sheet-head").bounding_box()
-            for field in ("#x-amount", "#x-title", "[data-panel=split]", "#x-cat", "#x-day"):
+            for field in (".sheet-head .gold", "#x-amount", "#x-title", "[data-panel=split]", "#x-result", "#x-cat", "#x-day"):
                 box = page.locator(field).bounding_box()
-                assert box["y"] >= head["y"] + head["height"] - 1, f"{field} is under the header with the keyboard open"
-                assert box["y"] + box["height"] <= strip["y"] + 1, f"{field} is under Save with the keyboard open"
+                assert "head" in field or box["y"] >= head["y"] + head["height"] - 1, f"{field} is under the header"
+                assert box["y"] >= 0 and box["y"] + box["height"] <= 793 - 291 - 68, f"{field} is under the keyboard or its bar"
             shot("add-keyboard")
             page.set_viewport_size({"width": 390, "height": 844})
             sheet.locator(".gold").click()
@@ -254,7 +254,7 @@ def main():
                 if not page.locator("[data-pay]").count():
                     break
                 page.locator("[data-pay]").first.click()
-                sheet.get_by_role("button", name="Record the payment").click()
+                sheet.get_by_role("button", name="Record").click()
                 expect(toast).to_contain_text("Payment recorded")
                 page.wait_for_timeout(500)
             expect(view).to_contain_text("Everybody is settled up")

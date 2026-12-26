@@ -17,7 +17,7 @@ async function viewGuide() {
   const row = (icon, name, sub, right = "") => `<div class="space"><span class="emoji">${icon}</span><span class="grow"><b>${esc(name)}</b><span class="dim">${esc(sub)}</span></span>${right}</div>`;
   const part = (id, title, pic, text) => `<section class="g-part" id="g-${id}"><h2>${title}</h2>${pic}${text}</section>`;
   const parts = [
-    ["add", "Add", "Add an expense", art(`<div class="g-amount">32,50</div><div class="g-line"><span>Farmácia</span><span class="g-pill">💊 Health</span></div><span class="btn gold wide">Save</span>`),
+    ["add", "Add", "Add an expense", art(`<div class="g-line g-head"><b>Add expense</b><span class="btn gold">Save</span></div><div class="g-amount">32,50</div><div class="g-line"><span>Farmácia</span><span class="g-pill">💊 Health</span></div>`),
       `<p>Tap <b class="g-plus">+</b>, type the amount and what it was for, then <b>Save</b>. That is all most expenses need.</p>
        <p>The app guesses the category. It also shows who paid and how it is split: tap either one to change it.</p>`],
     ["spaces", "Spaces", "Pick where it goes", art(`<div class="rows">${row("💛", "Us", `For you and ${other}`)}${row("👤", "Personal", "Only you see it")}${row("✈️", "Trips and groups", "With friends, even without the app")}</div>`),

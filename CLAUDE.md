@@ -36,7 +36,7 @@ Expenses web app for Filipe and Sofia, shipped as a Home Assistant add-on on Fil
 - Deleting is soft and every change writes one event with what undo needs. Keep new writes that way.
 - Creating an expense must be safe to repeat (the outbox re-sends): keep `key` unique.
 - Bulk writes (a future import): dry run by default, snapshot first, marked with a batch, undoable.
-- The add sheet fits above the iPhone keyboard (390x460) with nothing under Save and nothing moving while typing: `tests/e2e.py` checks it. New fields go behind "Note, receipt, repeat, income". In a sheet, the main button goes last, in a `.save-bar`.
+- The add sheet fits above the iPhone keyboard and the glass bar iOS 26 floats over the page (`--kb`, `--glass`), and nothing moves while typing: `tests/e2e.py` checks it with sizes measured on a real iPhone. New fields go behind "Note, receipt, repeat, income". In a sheet with fields, the main button goes in the header (`sheetHead(title, button)`), never at the bottom.
 - Touch targets at least 44 px, `inputmode="decimal"` for amounts, "," and "." both accepted. Colours only from the tokens in `style.css`; green and red only for "you get" and "you owe". The e2e accessibility floor fails otherwise.
 - No new outbound calls, accounts or cloud services without asking. Today the only one is exchange rates.
 - Tests never touch the network (`fx.fetch` is replaced in the `client` fixture).

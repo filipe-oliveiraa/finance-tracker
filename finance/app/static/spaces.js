@@ -57,14 +57,13 @@ function newSpaceSheet() {
   const people = new Set();
   const others = S.config.users.filter((u) => u !== S.user);
   const known = [...new Set(S.groups.flatMap((g) => g.members.map((m) => m.name)))].filter((n) => !S.config.users.includes(n));
-  const body = Sheet.open(`${sheetHead("New trip or group")}
+  const body = Sheet.open(`${sheetHead("New trip or group", `<button class="btn gold" data-a="create">Create</button>`)}
     <div class="chips" role="group" aria-label="Icon">${EMOJIS.map((e) => `<button class="chip big${e === emoji ? " on" : ""}" data-emoji="${e}" aria-label="Icon ${e}">${e}</button>`).join("")}</div>
     <label class="field">Name<input id="g-name" placeholder="Algarve, summer" maxlength="60" autocomplete="off"></label>
     <label class="field">Currency<select id="g-cur">${currencyOptions("EUR")}</select></label>
     <h2>Who is in, besides you</h2>
     <div class="chips" id="g-people"></div>
-    <form class="inline" id="g-add"><input id="g-person" placeholder="Name" maxlength="40" aria-label="Name of a person" autocomplete="off"><button class="btn">Add</button></form>
-    <div class="save-bar"><button class="btn gold big" data-a="create">Create</button></div>`, async (b) => {
+    <form class="inline" id="g-add"><input id="g-person" placeholder="Name" maxlength="40" aria-label="Name of a person" autocomplete="off"><button class="btn">Add</button></form>`, async (b) => {
     if (b.dataset.emoji) { emoji = b.dataset.emoji; body.querySelectorAll("[data-emoji]").forEach((x) => x.classList.toggle("on", x === b)); }
     if (b.dataset.person) { const n = b.dataset.person; if (people.has(n)) people.delete(n); else people.add(n); draw(); }
     if (b.dataset.a === "create") {
@@ -170,12 +169,11 @@ function summaryText(g) {
 }
 function memberSheet(g, id) {
   const m = memberOf(g, id), you = id === g.me, c = g.currency;
-  Sheet.open(`${sheetHead(you ? "Your balance" : m.name)}
+  Sheet.open(`${sheetHead(you ? "Your balance" : m.name, `<button class="btn gold" data-a="save">Save</button>`)}
     ${leader(you ? "You paid" : "Paid", money(m.paid, c))}${leader(you ? "Your share of everything" : "Share of everything", `− ${money(m.owed, c)}`)}
     ${m.sent ? leader("Paid back to others", `+ ${money(m.sent, c)}`) : ""}${m.received ? leader("Was paid back", `− ${money(m.received, c)}`) : ""}
     ${leader(m.net > 0 ? (you ? "You get back" : "Gets back") : m.net < 0 ? (you ? "You owe" : "Owes") : "Settled up", money(Math.abs(m.net), c), "total")}
-    <label class="field">How to pay ${you ? "you" : esc(m.name)} (MB WAY number, IBAN)<input id="m-pay" value="${esc(m.pay_info)}" maxlength="60" autocomplete="off"></label>
-    <button class="btn gold wide" data-a="save">Save</button>`, async (b) => {
+    <label class="field">How to pay ${you ? "you" : esc(m.name)} (MB WAY number, IBAN)<input id="m-pay" value="${esc(m.pay_info)}" maxlength="60" autocomplete="off"></label>`, async (b) => {
     if (b.dataset.a !== "save") return;
     try { await api(`groups/${g.id}/members/${id}`, { method: "PATCH", body: { pay_info: $("#m-pay").value } }); Sheet.close(); toast("Saved"); route(); } catch (e) { fail(e); }
   });
@@ -184,13 +182,12 @@ function memberSheet(g, id) {
 function settleSheet(g, p) {
   const to = memberOf(g, p.to);
   const key = crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
-  Sheet.open(`${sheetHead("Settle up")}
+  Sheet.open(`${sheetHead("Settle up", `<button class="btn gold" data-a="save">Record</button>`)}
     <p class="settle-line">${esc(nameOf(g, p.from))} → ${esc(nameOf(g, p.to, false))}</p>
     <label class="field">Amount (${g.currency})<input id="s-amount" class="amount" inputmode="decimal" value="${plain(p.amount, g.currency)}"></label>
     ${to.pay_info ? `<div class="spread"><span class="grow">${esc(to.pay_info)}</span><button class="btn" data-a="copy">Copy</button></div>` : ""}
     <label class="field">Date<input id="s-day" type="date" value="${isoDay()}"></label>
-    <p class="dim small below">This only records it. Pay as usual (MB WAY, transfer, cash).</p>
-    <div class="save-bar"><button class="btn gold big" data-a="save">Record the payment</button></div>`, async (b) => {
+    <p class="dim small below">This only records it. Pay as usual (MB WAY, transfer, cash).</p>`, async (b) => {
     if (b.dataset.a === "copy") return copyText(to.pay_info);
     if (b.dataset.a !== "save") return;
     const amount = parseMoney($("#s-amount").value, g.currency);

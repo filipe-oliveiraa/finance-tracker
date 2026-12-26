@@ -120,7 +120,7 @@ async function expenseSheet(opts = {}) {
 
   const html = () => {
     const c = cat(f.category || "other");
-    return `<div class="sheet-head"><button class="link" data-x>Cancel</button><h1>${opts.edit ? "Change" : f.kind === "income" ? "Add income" : "Add expense"}</h1><span></span></div>
+    return `<div class="sheet-head"><button class="link" data-x>Cancel</button><h1>${opts.edit ? "Change" : f.kind === "income" ? "Add income" : "Add expense"}</h1><button class="btn gold" data-a="save">Save</button></div>
     ${!opts.edit && spaces.length > 1 ? `<div class="chips scroll" role="radiogroup" aria-label="Space">${spaces.map((x) => `<button role="radio" aria-checked="${x.id === g.id}" class="chip${x.id === g.id ? " on" : ""}" data-space="${x.id}">${esc(x.emoji)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     <div class="amount-row"><input id="x-amount" class="amount" inputmode="decimal" placeholder="0,00" value="${esc(f.amount)}" aria-label="Amount" autocomplete="off">
       <select id="x-cur" aria-label="Currency">${currencyOptions(f.cur)}</select></div>
@@ -128,6 +128,7 @@ async function expenseSheet(opts = {}) {
     <input id="x-title" value="${esc(f.title)}" placeholder="What for? ${f.kind === "income" ? "Refund, salary" : "Dinner, fuel"}" aria-label="What for" maxlength="120" autocomplete="off" enterkeyhint="done">
     <div class="chips scroll hints" id="x-hints"></div>
     ${personal() ? "" : `<p class="sentence">${f.kind === "income" ? "Received by" : "Paid by"} <button data-panel="pay" aria-expanded="${f.panel === "pay"}">${esc(payerText())}</button> and split <button data-panel="split" aria-expanded="${f.panel === "split"}">${esc(splitText(g, splitBody(), true))}</button></p>
+      <p id="x-result" class="result dim" aria-live="polite"></p>
       ${f.panel === "pay" ? payPanel() : f.panel === "split" ? splitPanel() : ""}`}
     <div class="two what"><select id="x-cat" aria-label="Category">${S.cats.filter((k) => !k.hidden || k.id === c.id).map((k) => `<option value="${k.id}" ${k.id === c.id ? "selected" : ""}>${esc(k.emoji)} ${esc(k.name)}</option>`).join("")}</select>
       <input id="x-day" type="date" value="${f.day}" aria-label="Date"></div>
@@ -137,8 +138,7 @@ async function expenseSheet(opts = {}) {
         ${f.repeat ? `<label class="field">Until (optional)<input id="x-until" type="date" value="${f.until}"></label>` : ""}</div>`}
       <label class="btn wide file">${f.files.length ? `${f.files.length} photo${f.files.length > 1 ? "s" : ""} attached` : "Add a photo of the receipt"}<input id="x-file" type="file" accept="image/*,application/pdf" multiple></label>`
       : `<button class="link" data-a="more">${opts.edit ? "Note, type, receipt" : "Note, receipt, repeat, income"}</button>`}
-    ${opts.edit?.recurring_id ? `<label class="line check-in"><input type="checkbox" id="x-future" ${f.future ? "checked" : ""}><span>Also change the next ones</span></label>` : ""}
-    <div class="save-bar">${personal() ? "" : `<p id="x-result" class="dim" aria-live="polite"></p>`}<button class="btn gold big" data-a="save">Save</button></div>`;
+    ${opts.edit?.recurring_id ? `<label class="line check-in"><input type="checkbox" id="x-future" ${f.future ? "checked" : ""}><span>Also change the next ones</span></label>` : ""}`;
   };
 
   const refresh = () => {   // cheap updates while typing
@@ -147,7 +147,7 @@ async function expenseSheet(opts = {}) {
     document.querySelectorAll("[data-part]").forEach((x) => { const v = s?.parts?.[x.dataset.part]; x.textContent = v ? money(v, f.cur) : ""; });
     if (el) {
       el.classList.toggle("neg", !!s?.error);
-      if (!s || (!s.error && f.panel === "split" && f.mode !== "items")) el.textContent = `Total ${money(total() || 0, f.cur)}`;   // the panel shows each part
+      if (!s || (!s.error && f.panel === "split" && f.mode !== "items")) el.textContent = "";   // the panel shows it
       else if (s.error) el.textContent = s.error;
       else {
         const parts = Object.entries(s.parts), same = new Set(parts.map(([, v]) => v)).size === 1;
@@ -290,7 +290,7 @@ async function expenseSheet(opts = {}) {
   body.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.matches("input:not([type=file])")) { ev.preventDefault(); ev.target.blur(); hints(); } });
   Sheet.guard = () => !f.dirty || !(f.amount || f.title) || confirm("Leave without saving?");
   lookup();
-  if (!src) $("#x-amount").focus();
+  if (!src) $("#x-amount").focus({ preventScroll: true });   // the sheet moves above the keyboard by itself
 }
 
 // Phone photos are 3 to 8 MB: 1800 px JPEG keeps a receipt readable in about 300 KB
