@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+### Fixes
+- Save moves to the top of the form, where the iPhone keyboard bar cannot cover it
+
 ## 0.3.0
 ### Features
 - Calmer sizes, and the whole expense form in sight above the keyboard
