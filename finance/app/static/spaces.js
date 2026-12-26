@@ -64,7 +64,7 @@ function newSpaceSheet() {
     <h2>Who is in, besides you</h2>
     <div class="chips" id="g-people"></div>
     <form class="inline" id="g-add"><input id="g-person" placeholder="Name" maxlength="40" aria-label="Name of a person" autocomplete="off"><button class="btn">Add</button></form>
-    <button class="btn gold wide big" data-a="create">Create</button>`, async (b) => {
+    <div class="save-bar"><button class="btn gold big" data-a="create">Create</button></div>`, async (b) => {
     if (b.dataset.emoji) { emoji = b.dataset.emoji; body.querySelectorAll("[data-emoji]").forEach((x) => x.classList.toggle("on", x === b)); }
     if (b.dataset.person) { const n = b.dataset.person; if (people.has(n)) people.delete(n); else people.add(n); draw(); }
     if (b.dataset.a === "create") {
@@ -189,8 +189,8 @@ function settleSheet(g, p) {
     <label class="field">Amount (${g.currency})<input id="s-amount" class="amount" inputmode="decimal" value="${plain(p.amount, g.currency)}"></label>
     ${to.pay_info ? `<div class="spread"><span class="grow">${esc(to.pay_info)}</span><button class="btn" data-a="copy">Copy</button></div>` : ""}
     <label class="field">Date<input id="s-day" type="date" value="${isoDay()}"></label>
-    <button class="btn gold wide big" data-a="save">Record the payment</button>
-    <p class="dim">This only records it. Pay as usual (MB WAY, transfer, cash).</p>`, async (b) => {
+    <p class="dim small below">This only records it. Pay as usual (MB WAY, transfer, cash).</p>
+    <div class="save-bar"><button class="btn gold big" data-a="save">Record the payment</button></div>`, async (b) => {
     if (b.dataset.a === "copy") return copyText(to.pay_info);
     if (b.dataset.a !== "save") return;
     const amount = parseMoney($("#s-amount").value, g.currency);

@@ -115,6 +115,25 @@ def main():
             expect(page.locator("#x-cat")).to_have_value("health")
             expect(page.locator("#x-result")).to_contain_text("16,25")
             shot("add")
+
+            # With the iPhone keyboard open (it leaves about 460 px) every field is still in sight above the Save strip,
+            # and nothing moves under the finger while typing
+            page.set_viewport_size({"width": 390, "height": 460})
+            page.locator("#x-title").focus()
+            tops = set()
+            for text in ("F", "Contin", "Farmácia Rego"):
+                page.locator("#x-title").fill(text)
+                tops.add(round(page.locator("#x-title").bounding_box()["y"]))
+            assert len(tops) == 1, f"the title field moves while typing: {tops}"
+            strip = page.locator(".save-bar").bounding_box()
+            assert strip["y"] + strip["height"] <= 461 and strip["height"] <= 70, strip
+            head = page.locator(".sheet-head").bounding_box()
+            for field in ("#x-amount", "#x-title", "[data-panel=split]", "#x-cat", "#x-day"):
+                box = page.locator(field).bounding_box()
+                assert box["y"] >= head["y"] + head["height"] - 1, f"{field} is under the header with the keyboard open"
+                assert box["y"] + box["height"] <= strip["y"] + 1, f"{field} is under Save with the keyboard open"
+            shot("add-keyboard")
+            page.set_viewport_size({"width": 390, "height": 844})
             sheet.locator(".gold").click()
             expect(toast).to_contain_text("Saved")
 

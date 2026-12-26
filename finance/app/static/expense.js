@@ -55,7 +55,7 @@ let titlesCache = [];
 // opts: {gid} new; {edit: expense}; {from: body, key} an unsent one
 async function expenseSheet(opts = {}) {
   if (!S.groups.length) { try { await loadGroups(); } catch (e) { return fail(e); } }
-  api("titles").then((t) => { titlesCache = t; }).catch(() => {});
+  api("titles").then((t) => { titlesCache = t; if ($("#x-hints")) hints(); }).catch(() => {});
   const spaces = S.groups.filter((x) => !x.archived_at);
   let g = groupById(opts.gid ?? opts.edit?.group_id ?? store.get("lastGroup"));
   if (!g || (g.archived_at && !opts.edit)) g = spaces[0];
@@ -125,12 +125,12 @@ async function expenseSheet(opts = {}) {
     <div class="amount-row"><input id="x-amount" class="amount" inputmode="decimal" placeholder="0,00" value="${esc(f.amount)}" aria-label="Amount" autocomplete="off">
       <select id="x-cur" aria-label="Currency">${currencyOptions(f.cur)}</select></div>
     ${f.cur !== g.currency ? `<div class="fx"><p id="x-fx" class="dim"></p><label class="line"><span>Charged by the bank, ${g.currency}</span><input id="x-charged" inputmode="decimal" value="${esc(f.charged)}" placeholder="optional"></label></div>` : ""}
-    <label class="field">What for<input id="x-title" value="${esc(f.title)}" placeholder="${f.kind === "income" ? "Refund, salary" : "Dinner, Continente, fuel"}" maxlength="120" autocomplete="off" enterkeyhint="done"></label>
-    <div class="chips scroll" id="x-hints"></div>
+    <input id="x-title" value="${esc(f.title)}" placeholder="What for? ${f.kind === "income" ? "Refund, salary" : "Dinner, fuel"}" aria-label="What for" maxlength="120" autocomplete="off" enterkeyhint="done">
+    <div class="chips scroll hints" id="x-hints"></div>
     ${personal() ? "" : `<p class="sentence">${f.kind === "income" ? "Received by" : "Paid by"} <button data-panel="pay" aria-expanded="${f.panel === "pay"}">${esc(payerText())}</button> and split <button data-panel="split" aria-expanded="${f.panel === "split"}">${esc(splitText(g, splitBody(), true))}</button></p>
-      ${f.panel === "pay" ? payPanel() : f.panel === "split" ? splitPanel() : ""}<p id="x-result" class="dim" aria-live="polite"></p>`}
-    <div class="two"><label class="field">Category<select id="x-cat">${S.cats.filter((k) => !k.hidden || k.id === c.id).map((k) => `<option value="${k.id}" ${k.id === c.id ? "selected" : ""}>${esc(k.emoji)} ${esc(k.name)}</option>`).join("")}</select></label>
-      <label class="field">Date<input id="x-day" type="date" value="${f.day}"></label></div>
+      ${f.panel === "pay" ? payPanel() : f.panel === "split" ? splitPanel() : ""}`}
+    <div class="two what"><select id="x-cat" aria-label="Category">${S.cats.filter((k) => !k.hidden || k.id === c.id).map((k) => `<option value="${k.id}" ${k.id === c.id ? "selected" : ""}>${esc(k.emoji)} ${esc(k.name)}</option>`).join("")}</select>
+      <input id="x-day" type="date" value="${f.day}" aria-label="Date"></div>
     ${f.more ? `<label class="field">Note<input id="x-note" value="${esc(f.note)}" maxlength="1000"></label>
       <div class="seg" role="radiogroup" aria-label="Type"><button role="radio" aria-checked="${f.kind === "expense"}" class="${f.kind === "expense" ? "on" : ""}" data-kind="expense">Expense</button><button role="radio" aria-checked="${f.kind === "income"}" class="${f.kind === "income" ? "on" : ""}" data-kind="income">Income or refund</button></div>
       ${opts.edit ? "" : `<div class="two"><label class="field">Repeat<select id="x-rep">${[["", "Never"], ["week", "Every week"], ["week2", "Every 2 weeks"], ["month", "Every month"], ["month3", "Every 3 months"], ["year", "Every year"]].map(([k, n]) => `<option value="${k}" ${k === f.repeat ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -138,7 +138,7 @@ async function expenseSheet(opts = {}) {
       <label class="btn wide file">${f.files.length ? `${f.files.length} photo${f.files.length > 1 ? "s" : ""} attached` : "Add a photo of the receipt"}<input id="x-file" type="file" accept="image/*,application/pdf" multiple></label>`
       : `<button class="link" data-a="more">${opts.edit ? "Note, type, receipt" : "Note, receipt, repeat, income"}</button>`}
     ${opts.edit?.recurring_id ? `<label class="line check-in"><input type="checkbox" id="x-future" ${f.future ? "checked" : ""}><span>Also change the next ones</span></label>` : ""}
-    <div class="save-bar"><button class="btn gold wide big" data-a="save">Save</button></div>`;
+    <div class="save-bar">${personal() ? "" : `<p id="x-result" class="dim" aria-live="polite"></p>`}<button class="btn gold big" data-a="save">Save</button></div>`;
   };
 
   const refresh = () => {   // cheap updates while typing
@@ -147,7 +147,7 @@ async function expenseSheet(opts = {}) {
     document.querySelectorAll("[data-part]").forEach((x) => { const v = s?.parts?.[x.dataset.part]; x.textContent = v ? money(v, f.cur) : ""; });
     if (el) {
       el.classList.toggle("neg", !!s?.error);
-      if (!s || (!s.error && f.panel === "split" && f.mode !== "items")) el.textContent = "";   // the panel shows it
+      if (!s || (!s.error && f.panel === "split" && f.mode !== "items")) el.textContent = `Total ${money(total() || 0, f.cur)}`;   // the panel shows each part
       else if (s.error) el.textContent = s.error;
       else {
         const parts = Object.entries(s.parts), same = new Set(parts.map(([, v]) => v)).size === 1;
@@ -163,11 +163,12 @@ async function expenseSheet(opts = {}) {
           : f.rateError || "Looking up the rate…";
     }
   };
-  const hints = () => {
+  const hints = (typing = false) => {
     const el = $("#x-hints");
     if (!el) return;
     const t = bare(f.title);
     const m = opts.edit ? [] : titlesCache.filter((x) => (t ? bare(x.title).includes(t) && bare(x.title) !== t : true)).slice(0, 6);
+    el.classList.toggle("keep", typing && titlesCache.length > 0);   // same height with or without matches: nothing jumps while typing
     el.innerHTML = m.map((x) => `<button class="chip sm" data-title="${esc(x.title)}">${esc(cat(x.category).emoji)} ${esc(x.title)}</button>`).join("");
   };
   const lookup = async () => {
@@ -267,7 +268,7 @@ async function expenseSheet(opts = {}) {
     const t = ev.target, d = t.dataset;
     f.dirty = true;
     if (t.id === "x-amount") f.amount = t.value;
-    if (t.id === "x-title") { f.title = t.value; autoCat(); hints(); }
+    if (t.id === "x-title") { f.title = t.value; autoCat(); hints(!opts.edit); }
     if (t.id === "x-note") f.note = t.value;
     if (t.id === "x-charged") f.charged = t.value;
     if (d.val) f.values[d.val] = t.value;
@@ -286,7 +287,7 @@ async function expenseSheet(opts = {}) {
     if (t.id === "x-future") f.future = t.checked;
     if (t.id === "x-file") { f.files = [...t.files]; draw(); }
   });
-  body.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.matches("input:not([type=file])")) { ev.preventDefault(); ev.target.blur(); } });
+  body.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.matches("input:not([type=file])")) { ev.preventDefault(); ev.target.blur(); hints(); } });
   Sheet.guard = () => !f.dirty || !(f.amount || f.title) || confirm("Leave without saving?");
   lookup();
   if (!src) $("#x-amount").focus();

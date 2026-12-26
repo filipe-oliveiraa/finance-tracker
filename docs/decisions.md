@@ -3,6 +3,7 @@
 Newest first within each section. Add a line when a choice is made or reversed, with the reason.
 
 ## Product
+- **Calmer sizes, whole form above the keyboard** (2026-12-26, Filipe: "as coisas estão muito grandes"). Main figures 32 px instead of 48, the typed amount 30 instead of 40, text 16 (the iOS minimum without zoom). An open keyboard leaves about 460 px: the add sheet must fit in it, with Save and the result on one solid strip. Buttons look smaller but keep 44 px for the finger (a transparent border, `background-clip: padding-box`). Category, date and "What for" lost their labels: the content says what they are, and screen readers still get a name.
 - **Simplicity decides** (2026-12-24, Filipe: "simplicidade e usability são princípios super importantes"). Adding is amount, what for, Save. Options sit behind one tap. No dialogs: Undo instead.
 - **One app for shared, couple and personal** (2026-12-24). "What did I really spend" needs all three: only your share of a dinner is your spending.
 - **What other apps charge for is simply here** (2026-12-24): exports, statistics, saved splits, currencies, receipts, item splits, search, no daily limit.
