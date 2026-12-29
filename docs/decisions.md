@@ -27,6 +27,8 @@ Newest first within each section. Add a line when a choice is made or reversed, 
 - **Response models only document and test** (`schemas.py`). Enforcing them at runtime could turn a harmless extra field into an error on the phone.
 - **Frankfurter for rates**: central bank data, free, no key.
 
+- **Only the content scrolls, never the page** (2026-12-29). iOS 26 can come back from another app with fixed elements glued to the document (WebKit bug 297779), so the tabs scrolled away with the page. The document no longer scrolls at all: `#page` does, in `style.css`. The bars have nothing to move with, whatever iOS does. A script that nudges the scroll on return was the smaller change, but it repairs the bug after it shows. The e2e test glues the bars to the document on purpose and checks that they stay at the bottom.
+
 ## Security
 - **The home Wi-Fi is blocked by default** (2026-12-24). Guests may use it. Access is Tailscale or the HA login.
 - **Identity from the network, no passwords.** Tailscale and HA already know who is calling. Their headers count only from their own proxies.

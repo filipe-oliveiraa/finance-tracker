@@ -72,14 +72,14 @@ async function render() {
 }
 let restoreY = 0;
 window.addEventListener("hashchange", async () => {
-  Tabs.state[tabOf(Tabs.cur)] = { hash: Tabs.cur, y: window.scrollY };
+  Tabs.state[tabOf(Tabs.cur)] = { hash: Tabs.cur, y: scroller.scrollTop };
   Tabs.cur = location.hash || "#/";
   if (!$("#sheet").classList.contains("hidden")) Sheet.close();
   hideToast();
   const y = restoreY;
   restoreY = 0;
   await route();
-  window.scrollTo(0, y);
+  scroller.scrollTo(0, y);
 });
 $("#tabs").addEventListener("click", (ev) => {
   const t = ev.target.closest("a[data-tab]");
@@ -87,7 +87,7 @@ $("#tabs").addEventListener("click", (ev) => {
   ev.preventDefault();
   const root = t.getAttribute("href"), tab = t.dataset.tab;
   if (tabOf(location.hash) === tab) {
-    if ((location.hash || "#/") === root) window.scrollTo({ top: 0, behavior: "smooth" }); else location.hash = root;
+    if ((location.hash || "#/") === root) scroller.scrollTo({ top: 0, behavior: "smooth" }); else location.hash = root;
     return;
   }
   const st = Tabs.state[tab];

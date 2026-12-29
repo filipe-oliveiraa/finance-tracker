@@ -304,7 +304,16 @@ def main():
             page.locator("[data-jump=undo]").click()
             page.wait_for_timeout(900)
             shot("guide-jump")
-            page.screenshot(path=f"{args.shots}/guide-full.png", full_page=True) if args.shots else None
+            page.locator("#page").evaluate("(e) => e.scrollTo(0, 0)")
+
+            # iOS 26, back from another app: fixed bars glued to the document. It never scrolls, so they stay at the bottom
+            page.add_style_tag(content=".tabs { position: absolute !important }")
+            page.mouse.move(195, 300)
+            page.mouse.wheel(0, 250)
+            page.wait_for_timeout(400)
+            assert page.evaluate("document.querySelector('#view').getBoundingClientRect().top") < -50, "the content scrolls"
+            assert page.evaluate("[scrollY, innerHeight - document.querySelector('#tabs').getBoundingClientRect().bottom].map(Math.round).join()") == "0,0"
+            page.reload()
 
             # Accessibility floor in light and dark: 44 px targets, readable contrast, names, no sideways scroll
             for scheme in ("light", "dark"):

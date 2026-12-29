@@ -42,6 +42,7 @@ Expenses web app for two people, shipped as a Home Assistant add-on on a Raspber
 - Tests never touch the network (`fx.fetch` is replaced in the `client` fixture).
 
 ## 4. Gotchas
+- The page scrolls in `#page`, not in the document: use `scroller` (`core.js`) instead of `window.scrollTo` and `window.scrollY`, and put fixed bars outside `#page` (iOS 26 bug, see decisions).
 - `location.hash` set to the current hash does not fire `hashchange`: call `route()`. Routes are queued so an older page never lands over a newer one.
 - Frontend files share one global scope and load in order: `split.js`, `core.js`, `spaces.js`, `expense.js`, `stats.js`, `guide.js`, `app.js`. A new file also goes in `index.html` and in the `sw.js` install list.
 - HTTPS only exists when the add-on has its own Tailscale node (`run.sh`). The service worker (offline opening) needs it; under HA ingress there is only the outbox.

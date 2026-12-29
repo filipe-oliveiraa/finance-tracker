@@ -189,6 +189,14 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("scroll", fit);
   fit();
 }
+
+// The scrolling element (see #page in style.css). iOS may leave the document itself a few pixels off after the keyboard
+// or another app: put it back.
+const scroller = $("#page");
+const settle = () => { if (!document.hidden && !document.activeElement?.matches("input, textarea, select")) window.scrollTo(0, 0); };
+document.addEventListener("visibilitychange", settle);
+window.addEventListener("pageshow", settle);
+document.addEventListener("focusout", () => setTimeout(settle, 300));
 const sheetHead = (title, right = "") => `<div class="sheet-head"><button class="link" data-x>Close</button><h1>${esc(title)}</h1><span class="end">${right}</span></div>`;
 
 async function shareText(text) {
