@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+### Features
+- Subscriptions and bills, with what they cost you a month
+
 ## 0.3.2
 ### Fixes
 - The tabs stay at the bottom after coming back from another app
