@@ -312,7 +312,8 @@ def main():
             page.mouse.wheel(0, 250)
             page.wait_for_timeout(400)
             assert page.evaluate("document.querySelector('#view').getBoundingClientRect().top") < -50, "the content scrolls"
-            assert page.evaluate("[scrollY, innerHeight - document.querySelector('#tabs').getBoundingClientRect().bottom].map(Math.round).join()") == "0,0"
+            assert page.evaluate("Math.round(document.querySelector('#tabs').getBoundingClientRect().bottom - innerHeight)") == 0
+            assert page.evaluate("scrollY") == 0
             page.reload()
 
             # Accessibility floor in light and dark: 44 px targets, readable contrast, names, no sideways scroll
