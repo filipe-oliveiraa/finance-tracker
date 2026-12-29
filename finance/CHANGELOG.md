@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+### Fixes
+- The tabs stay at the bottom after coming back from another app
+- People come from your data, no names built in
+
 ## 0.3.1
 ### Fixes
 - Save moves to the top of the form, where the iPhone keyboard bar cannot cover it
