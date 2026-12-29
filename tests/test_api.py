@@ -34,9 +34,9 @@ seen = set()
 
 
 def api_routes(app):
-    from app import expenses, export, groups, stats, system
+    from app import expenses, export, groups, repeating, stats, system
     from fastapi.routing import APIRoute
-    return [r for m in (expenses, export, groups, stats, system) for r in m.router.routes if isinstance(r, APIRoute)]
+    return [r for m in (expenses, export, groups, repeating, stats, system) for r in m.router.routes if isinstance(r, APIRoute)]
 
 
 def fresh_app():
@@ -308,6 +308,122 @@ def test_repeating(client):
     assert run_recurring(date(2031, 3, 1)) == 0
 
 
+def on_day(monkeypatch, day):
+    from app import ledger, repeating
+    for m in (ledger, repeating):
+        monkeypatch.setattr(m, "local_today", lambda: date.fromisoformat(day))
+
+
+def sub(c, gid, title, amount, day, unit="month", every=1, who=F, status=200, rid=None, **extra):
+    me = c.get(f"/api/groups/{gid}", params=who).json()["me"]
+    body = {"title": title, "category": "subscriptions", "amount": amount, "day": day, "paid": [{"member_id": me}],
+            "repeat": {"unit": unit, "every": every, "end_day": extra.pop("end_day", None)}, **extra}
+    url = f"/api/groups/{gid}/recurring"
+    r = c.put(f"{url}/{rid}", params=who, json=body) if rid else c.post(url, params=who, json=body)
+    assert r.status_code == status, r.text
+    return r.json().get("id")
+
+
+def fixed(c, who=F):
+    r = c.get("/api/recurring", params=who).json()
+    return r, {i["template"]["title"]: i for i in r["items"]}
+
+
+def test_fixed_costs(client, monkeypatch):
+    on_day(monkeypatch, "2030-06-10")
+    us, me = (g["id"] for g in client.get("/api/groups", params=F).json())
+    sub(client, us, "Netflix", 1400, "2030-06-20", key="n1")
+    assert sub(client, us, "Netflix", 1400, "2030-06-20", key="n1")          # sent twice, there once
+    sub(client, me, "Insurance", 12000, "2030-09-01", unit="year")
+    sub(client, me, "Gym", 3500, "2030-06-10")
+    r, by = fixed(client)
+    assert len(r["items"]) == 3
+    assert (by["Netflix"]["share"], by["Insurance"]["yearly"], by["Gym"]["paid"]) == (700, 12000, 3500)
+    assert (r["monthly"], r["yearly"]) == (700 + 1000 + 3500, 8400 + 12000 + 42000)
+    assert (r["paid"], r["to_come"]) == (3500, 700)                          # the yearly one is not due this month
+    # Nothing is an expense before its day: the balance did not move
+    assert {m["net"] for m in client.get(f"/api/groups/{us}", params=F).json()["members"]} == {0}
+    assert client.get("/api/spending", params={**F, "month": "2030-06"}).json()["total"] == 3500
+    # Sam sees the shared one, with her own share, and nothing of Alex's personal space
+    r, by_s = fixed(client, S)
+    assert list(by_s) == ["Netflix"] and r["monthly"] == 700
+    assert client.patch(f"/api/groups/{me}/recurring/{by['Gym']['id']}", params=S, json={"active": False}).status_code == 404
+    assert client.delete(f"/api/groups/{me}/recurring/{by['Gym']['id']}", params=S).status_code == 404
+    assert client.delete(f"/api/groups/{us}/recurring/{by['Gym']['id']}", params=F).status_code == 404
+    on_day(monkeypatch, "2030-06-21")
+    r, by = fixed(client)
+    assert (r["paid"], r["to_come"], by["Netflix"]["next_day"], by["Netflix"]["times"]) == (4200, 0, "2030-07-20", 1)
+
+
+def test_fixed_cost_changes_price_and_dates(client, monkeypatch):
+    on_day(monkeypatch, "2030-01-31")
+    me = client.get("/api/groups", params=F).json()[1]["id"]
+    rid = sub(client, me, "Cloud", 299, "2030-01-31")
+    on_day(monkeypatch, "2030-02-28")
+    assert fixed(client)[1]["Cloud"]["next_day"] == "2030-03-31"
+    sub(client, me, "Cloud", 399, "2030-03-31", rid=rid)
+    i = fixed(client)[1]["Cloud"]
+    assert (i["share"], i["was"], i["was_until"], i["spent"], i["start_day"]) == (399, 299, "2030-02-28", 598, "2030-01-31")
+    on_day(monkeypatch, "2030-04-30")                                        # the 31st survives the edit and the short month
+    i = fixed(client)[1]["Cloud"]
+    assert (i["next_day"], i["spent"]) == ("2030-05-31", 598 + 2 * 399)
+    sub(client, me, "Cloud", 399, "2030-04-01", rid=rid, status=422)         # not in the past
+    sub(client, me, "Cloud", 399, "2030-06-05", rid=rid, end_day="2030-06-01", status=422)
+    sub(client, me, "Cloud", 3990, "2030-06-05", unit="year", rid=rid)
+    i = fixed(client)[1]["Cloud"]
+    assert (i["next_day"], i["unit"], i["yearly"]) == ("2030-06-05", "year", 3990)
+    assert client.get(f"/api/groups/{me}/events", params=F).json()[0]["detail"] == "repeats, 3,99 € → 39,90 €"
+    # Changing an expense "and the next ones" keeps the old price too
+    e = client.get("/api/expenses", params={**F, "group": me}).json()["expenses"][0]
+    client.put(f"/api/expenses/{e['id']}", params={**F, "future": True},
+               json={"title": "Cloud", "day": e["day"], "amount": 4500, "paid": [{"member_id": e["paid"][0]["member_id"]}]})
+    assert fixed(client)[1]["Cloud"]["was"] == 3990
+
+
+def test_stopping_and_resuming_skips_what_was_not_paid(client, monkeypatch):
+    on_day(monkeypatch, "2030-01-05")
+    me = client.get("/api/groups", params=F).json()[1]["id"]
+    rid = sub(client, me, "Music", 1000, "2030-01-05")
+    url = f"/api/groups/{me}/recurring/{rid}"
+    client.patch(url, params=F, json={"active": False})
+    assert client.patch(url, params=F, json={"active": True}).json()[0]["next_day"] == "2030-02-05"   # Undo changes nothing
+    client.patch(url, params=F, json={"active": False})
+    on_day(monkeypatch, "2030-05-20")
+    r, by = fixed(client)
+    assert (r["monthly"], by["Music"]["active"], by["Music"]["times"]) == (0, False, 1)
+    client.patch(url, params=F, json={"active": True})
+    assert (fixed(client)[1]["Music"]["next_day"], fixed(client)[1]["Music"]["times"]) == ("2030-06-05", 1)
+    # Its last day: it counts until then, and resuming afterwards takes the end away
+    sub(client, me, "Music", 1000, "2030-06-05", rid=rid, end_day="2030-06-30")
+    on_day(monkeypatch, "2030-07-10")
+    assert fixed(client)[1]["Music"]["active"] is False
+    client.patch(url, params=F, json={"active": True})
+    i = fixed(client)[1]["Music"]
+    assert (i["active"], i["end_day"], i["next_day"]) == (True, None, "2030-08-05")
+    # Removing keeps the expenses; Undo right after adding takes them too
+    assert client.delete(url, params=F).status_code == 200 and fixed(client)[0]["items"] == []
+    assert client.get("/api/expenses", params={**F, "group": me}).json()["total"] == 2
+    rid = sub(client, me, "Oops", 500, "2030-05-10")                         # in the past: adds what was missed
+    assert client.get("/api/expenses", params={**F, "group": me}).json()["total"] == 5
+    client.delete(f"/api/groups/{me}/recurring/{rid}", params={**F, "payments": True})
+    assert client.get("/api/expenses", params={**F, "group": me}).json()["total"] == 2
+
+
+def test_fixed_costs_weekly_and_foreign(client, monkeypatch):
+    on_day(monkeypatch, "2030-06-10")
+    g, m = trip(client, "Sam", currency="USD")
+    me = client.get("/api/groups", params=F).json()[0]["id"]
+    sub(client, g["id"], "Cleaner", 2000, "2030-06-12", unit="week")
+    r, by = fixed(client)
+    assert (by["Cleaner"]["share"], len(by["Cleaner"]["due"]), r["to_come"]) == (900, 3, 2700)        # 1 USD = 0.9 EUR
+    assert r["yearly"] == 900 * 52
+    sub(client, me, "Lost", 1000, "2030-07-01", currency="XXX", status=422)
+    assert client.post(f"/api/groups/{me}/recurring", params=F, json={"title": "No", "day": "2030-07-01", "amount": 100,
+                       "paid": [{"member_id": 1}]}).status_code == 422
+    client.patch(f"/api/groups/{g['id']}", params=F, json={"archived": True})
+    assert fixed(client)[0]["items"] == []
+
+
 def test_people(client):
     g, m = trip(client, "Sam", "Rui")
     add(client, g, m["Alex"], 900)
@@ -432,7 +548,7 @@ def test_module_dependencies_point_down():
     """main > routers > schemas > ledger > fx > core > db, money. Keeps the modules from turning into one tangle."""
     import ast
     layer = {"money": 0, "db": 0, "core": 1, "fx": 2, "ledger": 3, "schemas": 4, "main": 6}
-    routers = {"groups", "expenses", "stats", "export", "system"}
+    routers = {"groups", "expenses", "stats", "repeating", "export", "system"}
     for path in (Path(__file__).resolve().parent.parent / "finance" / "app").glob("*.py"):
         if path.stem in ("__init__", "backup"):
             continue

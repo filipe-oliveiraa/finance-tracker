@@ -203,8 +203,6 @@ function settleSheet(g, p) {
 }
 
 // ---------- settings of a space ----------
-const REPEATS = { week: "week", month: "month", year: "year" };
-const repeatText = (r) => (r.every === 1 ? `Every ${REPEATS[r.unit]}` : `Every ${r.every} ${REPEATS[r.unit]}s`);
 async function viewSpaceSettings(gid) {
   const [g, rec] = await Promise.all([api(`groups/${gid}`), api(`groups/${gid}/recurring`)]);
   const personal = g.kind === "personal";
@@ -223,7 +221,8 @@ async function viewSpaceSettings(gid) {
         <p class="dim">${g.simplify ? "Debts are combined: you may pay somebody you never owed directly, but the totals are the same." : "Straight from the expenses, person to person."}</p>` : ""}`}
     ${rec.length ? `<h2>Repeating</h2><div class="rows">${rec.map((r) => `<div class="pay"><span class="grow"><b>${esc(r.template.title)}, ${money(r.template.amount, r.template.currency || g.currency)}</b>
         <span class="dim">${repeatText(r)}${r.active ? `, next ${dayLabel(r.next_day)}` : ", stopped"}</span></span>
-        <button class="link" data-rec="${r.id}" data-on="${r.active ? 0 : 1}">${r.active ? "Stop" : "Resume"}</button></div>`).join("")}</div>` : ""}
+        <button class="link" data-rec="${r.id}" data-on="${r.active ? 0 : 1}">${r.active ? "Stop" : "Resume"}</button></div>`).join("")}</div>
+      <p><a class="inline-link" href="#/stats/fixed">All your subscriptions and bills</a></p>` : ""}
     <h2>Take it with you</h2>
     <div class="two"><a class="btn" href="${urlFor(`groups/${g.id}/export.csv`)}" download>Spreadsheet (CSV)</a><a class="btn" href="${urlFor(`groups/${g.id}/export.pdf`)}" download>Statement (PDF)</a></div>
     <a class="btn wide" href="#/g/${g.id}/history">History of changes</a>

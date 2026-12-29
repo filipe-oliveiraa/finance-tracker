@@ -7,7 +7,8 @@ async function viewSpending(month, scope) {
   const now = isoDay().slice(0, 7);
   month = month || now;
   const couple = S.groups.some((g) => g.kind === "couple");
-  const s = await api(`spending?month=${month}&scope=${couple ? scope : "mine"}`);
+  const own = month === now && (scope === "mine" || !couple);
+  const [s, fixed] = await Promise.all([api(`spending?month=${month}&scope=${couple ? scope : "mine"}`), own ? api("recurring").catch(() => null) : null]);
   const ref = s.running ? s.same_point : s.previous, diff = s.total - ref;
   const from = s.months.findIndex((m) => m.amount);
   const shown = s.months.slice(Math.max(0, Math.min(from, s.months.length - 6)));   // no empty months before the first one
@@ -19,6 +20,7 @@ async function viewSpending(month, scope) {
     <p class="figure">${money(s.total)}</p>
     <p class="dim center">${ref ? `${diff === 0 ? "Same as" : `${money(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than`} ${prev}${s.running ? ` by day ${s.day}` : ""}` : s.total ? "" : "Nothing yet this month"}${s.income ? `<br>Income ${money(s.income)}, left ${money(s.income - s.total)}` : ""}</p>
     ${s.months.some((m) => m.amount) ? monthColumns(shown, month, "EUR") : ""}
+    ${fixed ? fixedCard(fixed) : ""}
     ${s.by_category.length ? `<h2>By category</h2>${barRows(s.by_category.map((c) => ({ label: `${esc(cat(c.id).emoji)} ${esc(cat(c.id).name)}`, amount: c.amount, href: `#/search/${c.id}/${month}` })), "EUR")}` : ""}
     ${scope === "mine" && s.by_space.length > 1 ? `<h2>By space</h2>${barRows(s.by_space.map((x) => { const g = groupById(x.id); return { label: `${esc(g?.emoji || "")} ${esc(g?.name || "")}`, amount: x.amount, href: `#/g/${x.id}/stats` }; }), "EUR")}` : ""}
     ${s.unconverted ? `<p class="dim">${s.unconverted} expenses in another currency are missing: no exchange rate right now.</p>` : ""}

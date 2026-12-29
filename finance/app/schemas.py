@@ -97,6 +97,33 @@ class Recurring(Strict):
     template: Template
 
 
+class FixedCost(Recurring):
+    group_id: int
+    share: int | None = Field(description="Your part of each payment, in euros (cents); null without an exchange rate")
+    yearly: int | None = Field(description="Your part of a year, in euros (cents)")
+    was: int | None = Field(description="Price before the last change, in the currency of the template")
+    was_until: str | None = Field(description="Day the price was changed")
+    due: list[str] = Field(description="Days still to come this month")
+    paid: int = Field(description="Your part of what it already added this month, in euros (cents)")
+    times: int = Field(description="Payments so far")
+    spent: int = Field(description="Your part of all of them, in the space's currency")
+
+
+class Repeating(Strict):
+    currency: str
+    month: str
+    monthly: int = Field(description="Your fixed costs a month, each one spread evenly over the year")
+    yearly: int = Minor
+    paid: int = Field(description="Already added this month")
+    to_come: int = Field(description="Still to come this month")
+    unconverted: int = Field(description="Left out of the totals: no exchange rate was found")
+    items: list[FixedCost]
+
+
+class Added(Strict):
+    id: int
+
+
 class Event(Strict):
     id: int
     at: str = Moment

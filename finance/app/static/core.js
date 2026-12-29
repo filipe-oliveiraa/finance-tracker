@@ -79,6 +79,9 @@ const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", mo
 const cat = (id) => S.cats.find((c) => c.id === id) || { id, name: "Other", emoji: "💶" };
 const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
+const REPEATS = { week: "week", month: "month", year: "year" };
+const repeatText = (r) => (r.every === 1 ? `Every ${REPEATS[r.unit]}` : `Every ${r.every} ${REPEATS[r.unit]}s`);
+
 // ---------- people in a space ----------
 const memberOf = (g, id) => g.members.find((m) => m.id === id) || { id, name: "?" };
 const nameOf = (g, id, cap = true) => (id === g.me ? (cap ? "You" : "you") : memberOf(g, id).name);

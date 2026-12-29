@@ -26,14 +26,15 @@ GitHub: filipe-oliveiraa/finance-tracker ── CI ──▶ ghcr.io/filipe-oliv
 | `finance/app/fx.py` | Exchange rates: Frankfurter, cached for good |
 | `finance/app/ledger.py` | Expenses: check, compute, save, delete, balances, settle plans, repeating |
 | `finance/app/schemas.py` | What the API answers, for the OpenAPI contract |
-| `finance/app/groups.py` | Router: spaces, people, saved splits, repeating, history and undo |
+| `finance/app/groups.py` | Router: spaces, people, saved splits, history and undo |
 | `finance/app/expenses.py` | Router: expenses, search, titles, rates, categories, receipts |
+| `finance/app/repeating.py` | Router: subscriptions, rent and bills, what they cost a person a month |
 | `finance/app/stats.py` | Router: spending of a space and of a person |
 | `finance/app/export.py` | Router: CSV, PDF, JSON |
 | `finance/app/system.py` | Router: `/api/config`, `/healthz` |
 | `finance/app/main.py` | Wires it: network guard, cache headers, pages with the version stamped in, Swagger UI, hourly task for repeating expenses |
 | `finance/app/backup.py` | Consistent copy before every HA backup |
-| `finance/app/static/` | The frontend, scripts loaded in order sharing one scope: `split.js` (same rules as `money.py`, for the preview), `core.js` (API client, money text, outbox, sheets), `spaces.js`, `expense.js`, `stats.js`, `guide.js` ("How to use"), `app.js` (router, start). `sw.js` is the service worker |
+| `finance/app/static/` | The frontend, scripts loaded in order sharing one scope: `split.js` (same rules as `money.py`, for the preview), `core.js` (API client, money text, outbox, sheets), `spaces.js`, `expense.js`, `stats.js`, `subs.js` (subscriptions and bills), `guide.js` ("How to use"), `app.js` (router, start). `sw.js` is the service worker |
 | `tools/` | `release.py` (versions from commits), `gen_openapi.py`, `icon/draw_icon.py` |
 | `tests/` | `test_api.py`, `test_money.py`, `test_split_parity.py` (Python against JS), `test_release.py`, `e2e.py` with `ux_audit.js` |
 
