@@ -4,8 +4,8 @@ Ideas in rough order of value. Remove what is done (it goes to `features.md`).
 
 ## Next
 - **Import from Tricount and Splitwise** (their exports), dry run first, undoable per batch.
-- **Revolut transactions** (GoCardless Bank Account Data): the older "spending tracker" idea belongs here. Transactions arrive as suggestions to accept, never as expenses by themselves. Needs a decision about keys and outbound calls.
-- **Monthly budgets** per category, with how much is left. Only if Filipe and Sofia set the numbers.
+- **Revolut transactions** (GoCardless Bank Account Data): transactions arrive as suggestions to accept, never as expenses by themselves. Needs a decision about keys and outbound calls.
+- **Monthly budgets** per category, with how much is left. Only if people set the numbers themselves.
 - **Notification when the other person adds an expense** in "Us" (HA companion app, like gym-tracker's rest push). Off by default.
 
 ## Later

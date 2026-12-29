@@ -20,9 +20,7 @@ ports:
 ports_description:
   8098/tcp: Web app (blocked for the home network unless lan_access is on)
 options:
-  users:
-    - Filipe
-    - Sofia
+  users: []
   logins: []
   tailscale_authkey: ""
   tailscale_hostname: finance

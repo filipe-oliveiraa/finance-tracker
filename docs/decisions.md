@@ -3,9 +3,9 @@
 Newest first within each section. Add a line when a choice is made or reversed, with the reason.
 
 ## Product
-- **The main button of a sheet is in its header** (2026-12-26, reverses the Save strip of 0.3.0 the same day). iOS 26 floats a glass bar (arrows and tick) over the page above the keyboard, and `visualViewport` does not count it: it covered Save on Filipe's iPhone. The header is the one place no keyboard reaches, and Save is always in the same spot. Measured on his phone: 793 px of page, 291 of keyboard, 68 of glass bar (`--glass`).
-- **Calmer sizes, whole form above the keyboard** (2026-12-26, Filipe: "as coisas estão muito grandes"). Main figures 32 px instead of 48, the typed amount 30 instead of 40, text 16 (the iOS minimum without zoom). The add sheet must fit above an open keyboard. Buttons look smaller but keep 44 px for the finger (a transparent border, `background-clip: padding-box`). Category, date and "What for" lost their labels: the content says what they are, and screen readers still get a name.
-- **Simplicity decides** (2026-12-24, Filipe: "simplicidade e usability são princípios super importantes"). Adding is amount, what for, Save. Options sit behind one tap. No dialogs: Undo instead.
+- **The main button of a sheet is in its header** (2026-12-26, reverses the Save strip of 0.3.0 the same day). iOS 26 floats a glass bar (arrows and tick) over the page above the keyboard, and `visualViewport` does not count it: it covered Save on a real iPhone. The header is the one place no keyboard reaches, and Save is always in the same spot. Measured on it: 793 px of page, 291 of keyboard, 68 of glass bar (`--glass`).
+- **Calmer sizes, whole form above the keyboard** (2026-12-26): things were too big. Main figures 32 px instead of 48, the typed amount 30 instead of 40, text 16 (the iOS minimum without zoom). The add sheet must fit above an open keyboard. Buttons look smaller but keep 44 px for the finger (a transparent border, `background-clip: padding-box`). Category, date and "What for" lost their labels: the content says what they are, and screen readers still get a name.
+- **Simplicity decides** (2026-12-24). Adding is amount, what for, Save. Options sit behind one tap. No dialogs: Undo instead.
 - **One app for shared, couple and personal** (2026-12-24). "What did I really spend" needs all three: only your share of a dinner is your spending.
 - **What other apps charge for is simply here** (2026-12-24): exports, statistics, saved splits, currencies, receipts, item splits, search, no daily limit.
 - **Type what the bank charged.** Reference rates never match a card statement; the typed amount wins over any rate.
@@ -28,7 +28,7 @@ Newest first within each section. Add a line when a choice is made or reversed, 
 - **Frankfurter for rates**: central bank data, free, no key.
 
 ## Security
-- **The home Wi-Fi is blocked by default** (2026-12-24). Guests share it. Access is Tailscale or the HA login.
+- **The home Wi-Fi is blocked by default** (2026-12-24). Guests may use it. Access is Tailscale or the HA login.
 - **Identity from the network, no passwords.** Tailscale and HA already know who is calling. Their headers count only from their own proxies.
 - **Docker's gateway is not trusted** (2026-12-24): IPv6 devices on the LAN reach the port through it and would pass for the Supervisor network. Cost: the plain `http://<pi>:8098` may not work over the HA Tailscale add-on either; the HTTPS address is the way in.
-- **Public repo, private data**: code and docs only. No emails, tailnet name, exports or screenshots with real data.
+- **Public repo, private data**: code and docs only. No names, emails, addresses, tailnet name, exports or screenshots with real data. The repo is public, so the add-on options start empty instead of listing the people of one home. Without the option `users` the app uses the people already in its database, so an update never hides somebody's data; a new install shows Alex and Sam until names are set.

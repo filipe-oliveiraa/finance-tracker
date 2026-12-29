@@ -40,7 +40,7 @@ def png(path, w=60, h=90):
 
 def seed(base):
     """A few months of history, so charts and lists have something to show."""
-    def call(method, path, body=None, user="Filipe"):
+    def call(method, path, body=None, user="Alex"):
         sep = "&" if "?" in path else "?"
         r = urllib.request.Request(f"{base}api/{path}{sep}user={user}", method=method,
                                    data=json.dumps(body).encode() if body else None, headers={"Content-Type": "application/json"})
@@ -50,9 +50,9 @@ def seed(base):
     today = date.today()
     for back in range(5):
         first = (today.replace(day=1) - timedelta(days=30 * back)).replace(day=1)
-        for title, category, amount, who in (("Continente", "groceries", 8640 + 910 * back, "Filipe"),
-                                             ("Luz EDP", "bills", 5410, "Sofia"),
-                                             ("Jantar Tasca", "restaurants", 3850 - 300 * back, "Sofia")):
+        for title, category, amount, who in (("Continente", "groceries", 8640 + 910 * back, "Alex"),
+                                             ("Luz EDP", "bills", 5410, "Sam"),
+                                             ("Jantar Tasca", "restaurants", 3850 - 300 * back, "Sam")):
             call("POST", f"groups/{us['id']}/expenses", {"title": title, "category": category, "amount": amount,
                                                          "day": first.isoformat(), "paid": [{"member_id": ids[who]}]})
         call("POST", f"groups/{me['id']}/expenses", {"title": "Ginásio", "category": "sport", "amount": 3500,
@@ -65,7 +65,7 @@ def main():
     ap.add_argument("--shots")
     args = ap.parse_args()
     port, data = free_port(), tempfile.mkdtemp()
-    env = {**os.environ, "DATA_DIR": data, "FIN_USERS": "Filipe,Sofia"}
+    env = {**os.environ, "DATA_DIR": data, "FIN_USERS": "Alex,Sam"}
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--no-proxy-headers"],
                               cwd=ROOT / "finance", env=env)
     base = f"http://127.0.0.1:{port}/"
@@ -103,15 +103,15 @@ def main():
                     problems.append(f"{where}: {bad}")
 
             page.goto(base)
-            page.get_by_role("button", name="Filipe").click()
+            page.get_by_role("button", name="Alex").click()
             expect(view).to_contain_text("Your spending in")
-            expect(view).to_contain_text(re.compile(r"(Sofia owes you|You owe Sofia)"))
+            expect(view).to_contain_text(re.compile(r"(Sam owes you|You owe Sam)"))
             shot("home")
 
             # The fast path: +, amount, title, Save. The category follows the title
             page.locator("#add").click()
             page.locator("#x-amount").fill("32,50")
-            page.locator("#x-title").fill("Farmácia Rego")
+            page.locator("#x-title").fill("Farmácia Central")
             expect(page.locator("#x-cat")).to_have_value("health")
             expect(page.locator("#x-result")).to_contain_text("16,25")
             shot("add")
@@ -123,7 +123,7 @@ def main():
             page.evaluate("document.documentElement.style.cssText = '--kb: 291px; --glass: 68px'")
             page.locator("#x-title").focus()
             tops = set()
-            for text in ("F", "Contin", "Farmácia Rego"):
+            for text in ("F", "Contin", "Farmácia Central"):
                 page.locator("#x-title").fill(text)
                 tops.add(round(page.locator("#x-title").bounding_box()["y"]))
             assert len(tops) == 1, f"the title field moves while typing: {tops}"
@@ -141,7 +141,7 @@ def main():
             page.goto(base + "#/")
             page.get_by_role("button", name="New trip or group").click()
             page.locator("#g-name").fill("Algarve")
-            sheet.get_by_role("button", name="Sofia").click()
+            sheet.get_by_role("button", name="Sam").click()
             for n in ("Rui", "Ana"):
                 page.locator("#g-person").fill(n)
                 sheet.get_by_role("button", name="Add", exact=True).click()
@@ -272,7 +272,7 @@ def main():
             expect(view).to_contain_text("Straight from the expenses")
             shot("settings")
             for ext in ("csv", "pdf"):
-                assert page.request.get(f"{base}api/groups/{gid}/export.{ext}?user=Filipe").ok
+                assert page.request.get(f"{base}api/groups/{gid}/export.{ext}?user=Alex").ok
 
             # Spending: my share over every space; a category opens its expenses
             page.locator('#tabs a[data-tab="stats"]').click()
@@ -285,10 +285,10 @@ def main():
             expect(view).to_contain_text("found")
             shot("search")
 
-            # Sofia sees the shared spaces, never Filipe's personal one
+            # Sam sees the shared spaces, never Alex's personal one
             page.goto(base + "#/me")
             page.get_by_role("button", name="I am somebody else").click()
-            page.get_by_role("button", name="Sofia").click()
+            page.get_by_role("button", name="Sam").click()
             page.goto(base + "#/")
             expect(view).to_contain_text("Algarve")
             expect(view).to_contain_text("Only you see this")

@@ -65,7 +65,7 @@ GATEWAY = ipaddress.ip_address("172.30.32.1")
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    """The home network is shared with guests, so it is blocked unless `lan_access` is on. `client.host` is the real
+    """Guests may be on the home network, so it is blocked unless `lan_access` is on. `client.host` is the real
     peer address (uvicorn runs with --no-proxy-headers)."""
     if not lan_access():
         host = request.client.host if request.client else ""

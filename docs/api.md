@@ -1,6 +1,6 @@
 # API
 
-The browser app uses this API, and so can scripts and Claude. The exact contract, with every field, is [`openapi.json`](openapi.json) (OpenAPI 3.1, generated from the code; a test fails if it is stale, and every answer in the test suite is checked against it). The running app serves it at `/api/openapi.json`, with a Swagger UI at **`/api/docs`** that works without internet and inside the HA panel.
+The browser app uses this API, and so can scripts. The exact contract, with every field, is [`openapi.json`](openapi.json) (OpenAPI 3.1, generated from the code; a test fails if it is stale, and every answer in the test suite is checked against it). The running app serves it at `/api/openapi.json`, with a Swagger UI at **`/api/docs`** that works without internet and inside the HA panel.
 
 | | |
 |---|---|
@@ -81,9 +81,9 @@ The answer has `entries`: per person `paid` and `owed`, in the space's currency,
 ## Examples
 ```bash
 B=https://finance.<tailnet>.ts.net
-curl -s "$B/api/groups?user=Filipe" | jq '.[] | {id, name, plan}'
-curl -s "$B/api/spending?user=Filipe&month=2026-12" | jq '.total / 100'
-curl -s -X POST "$B/api/groups/1/expenses?user=Filipe" -H 'Content-Type: application/json' \
+curl -s "$B/api/groups?user=Alex" | jq '.[] | {id, name, plan}'
+curl -s "$B/api/spending?user=Alex&month=2026-12" | jq '.total / 100'
+curl -s -X POST "$B/api/groups/1/expenses?user=Alex" -H 'Content-Type: application/json' \
   -d '{"title":"Continente","day":"2026-12-24","amount":4210,"category":"groceries","paid":[{"member_id":1}]}'
-curl -s -X POST "$B/api/expenses/1/receipts?user=Filipe" --data-binary @receipt.jpg
+curl -s -X POST "$B/api/expenses/1/receipts?user=Alex" --data-binary @receipt.jpg
 ```

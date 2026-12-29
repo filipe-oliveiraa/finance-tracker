@@ -93,7 +93,12 @@ def option(name, env, default):
 
 
 def users():
-    return option("users", "FIN_USERS", []) or ["Filipe", "Sofia"]
+    return option("users", "FIN_USERS", []) or people_with_data() or ["Alex", "Sam"]
+
+
+def people_with_data():
+    """Used without the `users` option: the people already in the database, so nobody loses their spaces."""
+    return [r["user"] for r in q("SELECT user FROM members WHERE user IS NOT NULL GROUP BY user ORDER BY MIN(id)")]
 
 
 def lan_access():

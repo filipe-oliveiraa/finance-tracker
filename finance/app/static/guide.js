@@ -12,7 +12,7 @@ const GUIDE_SPLITS = [
 ];
 
 async function viewGuide() {
-  const other = S.config.users.find((u) => u !== S.user) || "Sofia", you = "You";
+  const other = S.config.users.find((u) => u !== S.user) || "Sam", you = "You";
   const art = (html) => `<div class="g-art" aria-hidden="true">${html}</div>`;
   const row = (icon, name, sub, right = "") => `<div class="space"><span class="emoji">${icon}</span><span class="grow"><b>${esc(name)}</b><span class="dim">${esc(sub)}</span></span>${right}</div>`;
   const part = (id, title, pic, text) => `<section class="g-part" id="g-${id}"><h2>${title}</h2>${pic}${text}</section>`;

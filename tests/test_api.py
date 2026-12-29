@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 from starlette.routing import Match
 
-F, S = {"user": "Filipe"}, {"user": "Sofia"}
+F, S = {"user": "Alex"}, {"user": "Sam"}
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 100
 
 
@@ -49,7 +49,7 @@ def fresh_app():
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("FIN_USERS", "Filipe,Sofia")
+    monkeypatch.setenv("FIN_USERS", "Alex,Sam")
     app = fresh_app().app
     from app import fx
     calls = []
@@ -66,7 +66,7 @@ def client(tmp_path, monkeypatch):
 
 
 def trip(c, *names, **extra):
-    members = [{"name": n, "user": n if n == "Sofia" else None} for n in names]
+    members = [{"name": n, "user": n if n == "Sam" else None} for n in names]
     g = c.post("/api/groups", params=F, json={"name": "Trip", "members": members, **extra}).json()
     return g, {m["name"]: m["id"] for m in g["members"]}
 
@@ -89,7 +89,7 @@ def test_pages(client):
     assert client.get("/manifest.webmanifest").status_code == 200
     assert "__VERSION__" not in client.get("/sw.js").text
     assert "immutable" in client.get("/static/app.js").headers["cache-control"]
-    assert client.get("/api/config").json()["users"] == ["Filipe", "Sofia"]
+    assert client.get("/api/config").json()["users"] == ["Alex", "Sam"]
 
 
 def test_starts_with_a_shared_and_a_personal_space(client):
@@ -101,16 +101,33 @@ def test_starts_with_a_shared_and_a_personal_space(client):
 
 def test_a_person_added_later_gets_a_personal_space(client, monkeypatch):
     client.get("/api/groups", params=F)
-    monkeypatch.setenv("FIN_USERS", "Filipe,Sofia,Rita")
+    monkeypatch.setenv("FIN_USERS", "Alex,Sam,Rita")
     again = ContractClient(fresh_app().app)
     assert [g["name"] for g in again.get("/api/groups", params={"user": "Rita"}).json()] == ["Personal"]
     assert len(again.get("/api/groups", params=F).json()) == 2
     assert again.get("/api/categories").json()[0]["id"] == "groceries"
 
 
+def test_people_come_from_the_database_without_the_users_option(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("FIN_USERS", raising=False)
+    monkeypatch.setenv("FIN_USERS", "Rui,Rita")
+    ContractClient(fresh_app().app).get("/api/groups", params={"user": "Rui"})
+    monkeypatch.delenv("FIN_USERS")
+    c = ContractClient(fresh_app().app)
+    assert c.get("/api/config").json()["users"] == ["Rui", "Rita"]
+    assert [g["name"] for g in c.get("/api/groups", params={"user": "Rita"}).json()] == ["Us", "Personal"]
+
+
+def test_a_new_install_starts_with_example_names(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("FIN_USERS", raising=False)
+    assert ContractClient(fresh_app().app).get("/api/config").json()["users"] == ["Alex", "Sam"]
+
+
 def test_only_members_see_a_space(client):
     g, m = trip(client, "Rui")
-    e = add(client, g, m["Filipe"], 1000)
+    e = add(client, g, m["Alex"], 1000)
     rid = client.post(f"/api/expenses/{e['id']}/receipts", params=F, content=JPG).json()["receipts"][0]["id"]
     for method, url in (("get", f"/api/groups/{g['id']}"), ("get", f"/api/expenses/{e['id']}"),
                         ("delete", f"/api/expenses/{e['id']}"),
@@ -128,17 +145,17 @@ def test_only_members_see_a_space(client):
 def test_proven_identity_wins(client, monkeypatch):
     """Tailscale's proxy (localhost) and HA ingress say who is calling; the same headers from elsewhere are ignored."""
     from app import core
-    monkeypatch.setenv("FIN_LOGINS", "Filipe=f@example.com,Sofia=s@example.com")
+    monkeypatch.setenv("FIN_LOGINS", "Alex=f@example.com,Sam=s@example.com")
 
-    def who(peer, headers, claim="Filipe"):
+    def who(peer, headers, claim="Alex"):
         from starlette.requests import Request
         raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
         return core.viewer(Request({"type": "http", "client": (peer, 1), "headers": raw}), claim)
-    assert who("127.0.0.1", {"Tailscale-User-Login": "S@example.com"}) == "Sofia"
-    assert who("172.30.32.2", {"X-Remote-User-Name": "sofia"}) == "Sofia"
-    assert who("100.64.1.1", {"Tailscale-User-Login": "s@example.com"}) == "Filipe"   # forged: ignored
-    assert who("172.30.33.5", {"X-Remote-User-Name": "sofia"}) == "Filipe"
-    assert who("127.0.0.1", {"Tailscale-User-Login": "x@example.com"}) == "Filipe"
+    assert who("127.0.0.1", {"Tailscale-User-Login": "S@example.com"}) == "Sam"
+    assert who("172.30.32.2", {"X-Remote-User-Name": "sam"}) == "Sam"
+    assert who("100.64.1.1", {"Tailscale-User-Login": "s@example.com"}) == "Alex"   # forged: ignored
+    assert who("172.30.33.5", {"X-Remote-User-Name": "sam"}) == "Alex"
+    assert who("127.0.0.1", {"Tailscale-User-Login": "x@example.com"}) == "Alex"
 
 
 def test_home_network_is_blocked_by_default(client, monkeypatch):
@@ -156,25 +173,25 @@ def test_home_network_is_blocked_by_default(client, monkeypatch):
 
 
 def test_balances_and_settling(client):
-    g, m = trip(client, "Sofia", "Rui")
-    e = add(client, g, m["Filipe"], 10000)
+    g, m = trip(client, "Sam", "Rui")
+    e = add(client, g, m["Alex"], 10000)
     assert sorted(x["owed"] for x in e["entries"]) == [3333, 3333, 3334]
-    add(client, g, m["Rui"], 3000, split={"mode": "equal", "members": [m["Sofia"], m["Rui"]]})
+    add(client, g, m["Rui"], 3000, split={"mode": "equal", "members": [m["Sam"], m["Rui"]]})
     n = nets(client, g)
-    assert sum(n.values()) == 0 and n["Filipe"] in (6666, 6667)
+    assert sum(n.values()) == 0 and n["Alex"] in (6666, 6667)
     full = client.get(f"/api/groups/{g['id']}", params=F).json()
     for p in full["plan"]:
         add(client, g, p["from"], p["amount"], kind="transfer", title="Payment", split={"mode": "equal", "members": [p["to"]]})
     assert set(nets(client, g).values()) == {0}
     full = client.get(f"/api/groups/{g['id']}", params=S).json()
-    assert full["plan"] == [] and full["me"] == m["Sofia"]
+    assert full["plan"] == [] and full["me"] == m["Sam"]
     add(client, g, m["Rui"], 100, kind="transfer", split={"mode": "equal", "members": [m["Rui"]]}, ok=False)
 
 
 def test_direct_plan_is_traceable(client):
     g, m = trip(client, "Rui", "Ana")
-    a, b, c = m["Filipe"], m["Rui"], m["Ana"]
-    add(client, g, a, 1000, split={"mode": "equal", "members": [b]})     # Rui owes Filipe
+    a, b, c = m["Alex"], m["Rui"], m["Ana"]
+    add(client, g, a, 1000, split={"mode": "equal", "members": [b]})     # Rui owes Alex
     add(client, g, b, 1000, split={"mode": "equal", "members": [c]})     # Ana owes Rui
     assert client.get(f"/api/groups/{g['id']}", params=F).json()["plan"] == [{"from": c, "to": a, "amount": 1000}]
     full = client.patch(f"/api/groups/{g['id']}", params=F, json={"simplify": False}).json()
@@ -182,49 +199,49 @@ def test_direct_plan_is_traceable(client):
 
 
 def test_several_payers_and_shared_income(client):
-    g, m = trip(client, "Sofia")
-    both = [{"member_id": m["Filipe"], "amount": 3000}, {"member_id": m["Sofia"], "amount": 2000}]
-    add(client, g, m["Filipe"], 5000, paid=both)
-    assert nets(client, g) == {"Filipe": 500, "Sofia": -500}
-    add(client, g, m["Filipe"], 5001, paid=both, ok=False)
-    # The deposit comes back to Filipe's account: half of it is Sofia's
-    add(client, g, m["Filipe"], 2000, kind="income", title="Deposit back")
-    assert nets(client, g) == {"Filipe": -500, "Sofia": 500}
+    g, m = trip(client, "Sam")
+    both = [{"member_id": m["Alex"], "amount": 3000}, {"member_id": m["Sam"], "amount": 2000}]
+    add(client, g, m["Alex"], 5000, paid=both)
+    assert nets(client, g) == {"Alex": 500, "Sam": -500}
+    add(client, g, m["Alex"], 5001, paid=both, ok=False)
+    # The deposit comes back to Alex's account: half of it is Sam's
+    add(client, g, m["Alex"], 2000, kind="income", title="Deposit back")
+    assert nets(client, g) == {"Alex": -500, "Sam": 500}
     s = client.get(f"/api/groups/{g['id']}/stats", params=F).json()
     assert s["total"] == 3000
 
 
 def test_retry_with_the_same_key_saves_once(client):
-    g, m = trip(client, "Sofia")
-    a = add(client, g, m["Filipe"], 1000, key="k1")
-    assert add(client, g, m["Filipe"], 1000, key="k1")["id"] == a["id"]
+    g, m = trip(client, "Sam")
+    a = add(client, g, m["Alex"], 1000, key="k1")
+    assert add(client, g, m["Alex"], 1000, key="k1")["id"] == a["id"]
     assert client.get("/api/expenses", params={**F, "group": g["id"]}).json()["total"] == 1
     other, om = trip(client, "Rui")
-    add(client, other, om["Filipe"], 1000, key="k1", ok=False)
+    add(client, other, om["Alex"], 1000, key="k1", ok=False)
 
 
 def test_bad_input(client):
-    g, m = trip(client, "Sofia")
+    g, m = trip(client, "Sam")
     _, om = trip(client, "Rui")
     add(client, g, om["Rui"], 1000, ok=False)                                             # not in this space
-    add(client, g, m["Filipe"], 1000, category="nope", ok=False)
-    add(client, g, m["Filipe"], 0, ok=False)
-    add(client, g, m["Filipe"], 1000, split={"mode": "percent", "values": {str(m["Filipe"]): 90}}, ok=False)
+    add(client, g, m["Alex"], 1000, category="nope", ok=False)
+    add(client, g, m["Alex"], 0, ok=False)
+    add(client, g, m["Alex"], 1000, split={"mode": "percent", "values": {str(m["Alex"]): 90}}, ok=False)
     assert client.get("/api/expenses", params={**F, "group": g["id"]}).json()["total"] == 0
 
 
 def test_foreign_currency(client):
-    g, m = trip(client, "Sofia")
-    e = add(client, g, m["Filipe"], 10001, currency="USD")
+    g, m = trip(client, "Sam")
+    e = add(client, g, m["Alex"], 10001, currency="USD")
     assert e["base_amount"] == 9001 and e["rate"] == 0.9 and sum(x["owed"] for x in e["entries"]) == 9001
-    add(client, g, m["Filipe"], 500, currency="USD")
+    add(client, g, m["Alex"], 500, currency="USD")
     assert len(client.fx_calls) == 1                                                      # cached per day
-    e = add(client, g, m["Filipe"], 10000, currency="USD", base_amount=9350)              # what the bank charged
+    e = add(client, g, m["Alex"], 10000, currency="USD", base_amount=9350)              # what the bank charged
     assert e["base_amount"] == 9350 and e["base_typed"] and e["rate"] == 0.935
-    e = add(client, g, m["Filipe"], 1000, currency="JPY", rate=0.006)                     # yen has no cents
+    e = add(client, g, m["Alex"], 1000, currency="JPY", rate=0.006)                     # yen has no cents
     assert e["base_amount"] == 600
     r = client.post(f"/api/groups/{g['id']}/expenses", params=F, json={
-        "title": "x", "day": "2026-12-20", "amount": 100, "currency": "XXX", "paid": [{"member_id": m["Filipe"]}]})
+        "title": "x", "day": "2026-12-20", "amount": 100, "currency": "XXX", "paid": [{"member_id": m["Alex"]}]})
     assert r.status_code == 422 and "Type the rate" in r.json()["detail"]
     assert client.get("/api/fx", params={"day": "2026-12-20", "base": "USD", "quote": "EUR"}).json()["rate_day"] == "2026-12-18"
     assert client.patch(f"/api/groups/{g['id']}", params=F, json={"currency": "USD"}).status_code == 409
@@ -243,26 +260,26 @@ def test_offline_uses_a_rate_from_a_nearby_day(client, monkeypatch):
 
 
 def test_edit_history_and_undo(client):
-    g, m = trip(client, "Sofia")
-    e = add(client, g, m["Filipe"], 1000)
-    body = {"title": "Lunch", "day": "2026-12-21", "amount": 2000, "paid": [{"member_id": m["Sofia"]}]}
+    g, m = trip(client, "Sam")
+    e = add(client, g, m["Alex"], 1000)
+    body = {"title": "Lunch", "day": "2026-12-21", "amount": 2000, "paid": [{"member_id": m["Sam"]}]}
     assert client.put(f"/api/expenses/{e['id']}", params=S, json=body).json()["amount"] == 2000
     assert client.put(f"/api/expenses/{e['id']}", params=S, json=body).status_code == 200         # nothing changed: no event
     ev = client.get(f"/api/groups/{g['id']}/events", params=F).json()
     assert [x["action"] for x in ev] == ["update", "create", "space"]
-    assert ev[0]["user"] == "Sofia" and "10,00 € → 20,00 €" in ev[0]["detail"] and "Dinner" in ev[0]["detail"]
+    assert ev[0]["user"] == "Sam" and "10,00 € → 20,00 €" in ev[0]["detail"] and "Dinner" in ev[0]["detail"]
     assert ev[0]["can_undo"] and not ev[1]["can_undo"]
     url = f"/api/groups/{g['id']}/events"
     assert client.post(f"{url}/{ev[1]['id']}/undo", params=F).status_code == 409
     client.post(f"{url}/{ev[0]['id']}/undo", params=F)
     back = client.get(f"/api/expenses/{e['id']}", params=F).json()
-    assert back["title"] == "Dinner" and back["amount"] == 1000 and nets(client, g) == {"Filipe": 500, "Sofia": -500}
+    assert back["title"] == "Dinner" and back["amount"] == 1000 and nets(client, g) == {"Alex": 500, "Sam": -500}
     client.delete(f"/api/expenses/{e['id']}", params=S)
     assert set(nets(client, g).values()) == {0}
     assert client.get("/api/expenses", params={**F, "deleted": True}).json()["total"] == 1
     gone = client.get(url, params=F).json()[0]
     client.post(f"{url}/{gone['id']}/undo", params=F)
-    assert nets(client, g) == {"Filipe": 500, "Sofia": -500}
+    assert nets(client, g) == {"Alex": 500, "Sam": -500}
     client.delete(f"/api/expenses/{e['id']}", params=F)
     assert client.post(f"/api/expenses/{e['id']}/restore", params=S).json()["deleted_at"] is None
 
@@ -272,16 +289,16 @@ def test_repeating(client):
     jan31 = date(2026, 1, 31)
     assert [occurrence(jan31, "month", 1, k).isoformat() for k in (1, 2, 3)] == ["2026-02-28", "2026-03-31", "2026-04-30"]
     assert next_after(jan31, "month", 1, date(2026, 2, 28)) == date(2026, 3, 31)
-    g, m = trip(client, "Sofia")
-    e = add(client, g, m["Filipe"], 1000, day="2030-01-31", title="Rent", repeat={"unit": "month", "end_day": "2030-04-15"})
+    g, m = trip(client, "Sam")
+    e = add(client, g, m["Alex"], 1000, day="2030-01-31", title="Rent", repeat={"unit": "month", "end_day": "2030-04-15"})
     assert run_recurring(date(2030, 1, 31)) == 0
     assert run_recurring(date(2030, 6, 1)) == 2 and run_recurring(date(2030, 6, 1)) == 0
     days = [x["day"] for x in client.get("/api/expenses", params={**F, "group": g["id"]}).json()["expenses"]]
     assert days == ["2030-03-31", "2030-02-28", "2030-01-31"]
     assert client.get(f"/api/groups/{g['id']}/recurring", params=F).json()[0]["active"] is False
     # Changing one and the next ones
-    e = add(client, g, m["Filipe"], 1000, day="2031-01-05", title="Gym", repeat={"unit": "week", "every": 2})
-    new = {"title": "Gym", "day": "2031-01-05", "amount": 1500, "paid": [{"member_id": m["Sofia"]}]}
+    e = add(client, g, m["Alex"], 1000, day="2031-01-05", title="Gym", repeat={"unit": "week", "every": 2})
+    new = {"title": "Gym", "day": "2031-01-05", "amount": 1500, "paid": [{"member_id": m["Sam"]}]}
     client.put(f"/api/expenses/{e['id']}", params={**F, "future": True}, json=new)
     assert run_recurring(date(2031, 1, 19)) == 1
     last = client.get("/api/expenses", params={**F, "group": g["id"]}).json()["expenses"][0]
@@ -292,21 +309,21 @@ def test_repeating(client):
 
 
 def test_people(client):
-    g, m = trip(client, "Sofia", "Rui")
-    add(client, g, m["Filipe"], 900)
+    g, m = trip(client, "Sam", "Rui")
+    add(client, g, m["Alex"], 900)
     url = f"/api/groups/{g['id']}/members"
     assert client.patch(f"{url}/{m['Rui']}", params=F, json={"active": False}).status_code == 409   # owes money
-    add(client, g, m["Rui"], 300, kind="transfer", split={"mode": "equal", "members": [m["Filipe"]]})
+    add(client, g, m["Rui"], 300, kind="transfer", split={"mode": "equal", "members": [m["Alex"]]})
     assert client.patch(f"{url}/{m['Rui']}", params=F, json={"active": False}).status_code == 200
-    e = add(client, g, m["Filipe"], 1000)
-    assert {x["member_id"] for x in e["entries"]} == {m["Filipe"], m["Sofia"]}
-    assert client.post(url, params=F, json={"name": "sofia"}).status_code == 409
+    e = add(client, g, m["Alex"], 1000)
+    assert {x["member_id"] for x in e["entries"]} == {m["Alex"], m["Sam"]}
+    assert client.post(url, params=F, json={"name": "sam"}).status_code == 409
     full = client.post(url, params=F, json={"name": "Zé"}).json()
     ze = full["members"][-1]["id"]
     full = client.patch(f"{url}/{ze}", params=F, json={"pay_info": "912 345 678"}).json()
     assert full["members"][-1]["pay_info"] == "912 345 678"
     assert len(client.patch(f"{url}/{ze}", params=F, json={"active": False}).json()["members"]) == 3     # never used: gone
-    assert client.patch(f"{url}/{m['Filipe']}", params=F, json={"active": False}).status_code == 409
+    assert client.patch(f"{url}/{m['Alex']}", params=F, json={"active": False}).status_code == 409
     mine = client.get("/api/groups", params=F).json()
     personal = next(x for x in mine if x["kind"] == "personal")
     assert client.post(f"/api/groups/{personal['id']}/members", params=F, json={"name": "Rui"}).status_code == 409
@@ -314,22 +331,22 @@ def test_people(client):
 
 
 def test_saved_and_default_splits(client):
-    g, m = trip(client, "Sofia")
-    split = {"mode": "percent", "values": {str(m["Filipe"]): 60, str(m["Sofia"]): 40}}
+    g, m = trip(client, "Sam")
+    split = {"mode": "percent", "values": {str(m["Alex"]): 60, str(m["Sam"]): 40}}
     full = client.post(f"/api/groups/{g['id']}/presets", params=F, json={"name": "By income", "split": split}).json()
     assert full["presets"][0]["name"] == "By income"
     full = client.patch(f"/api/groups/{g['id']}", params=F, json={"default_split": split}).json()
     assert full["default_split"]["mode"] == "percent"
     full = client.patch(f"/api/groups/{g['id']}", params=F, json={"default_split": {"mode": "equal"}}).json()
     assert full["default_split"] is None
-    bad = {"name": "x", "split": {"mode": "exact", "values": {str(m["Filipe"]): 100}}}
+    bad = {"name": "x", "split": {"mode": "exact", "values": {str(m["Alex"]): 100}}}
     assert client.post(f"/api/groups/{g['id']}/presets", params=F, json=bad).status_code == 422
     assert client.delete(f"/api/groups/{g['id']}/presets/{full['presets'][0]['id']}", params=F).json()["presets"] == []
 
 
 def test_search(client):
     g, m = trip(client, "Rui")
-    add(client, g, m["Filipe"], 1234, title="Café da Manhã", category="drinks")
+    add(client, g, m["Alex"], 1234, title="Café da Manhã", category="drinks")
     add(client, g, m["Rui"], 5000, title="Hotel", category="stay", day="2026-11-02")
 
     def found(**p):
@@ -346,8 +363,8 @@ def test_spending_is_my_share_everywhere(client):
     us, personal = spaces[0], spaces[1]
     ids = {x["name"]: x["id"] for x in us["members"]}
     today = date.today().isoformat()
-    add(client, us, ids["Filipe"], 10000, day=today, category="groceries")
-    add(client, us, ids["Sofia"], 10000, kind="transfer", day=today, split={"mode": "equal", "members": [ids["Filipe"]]})
+    add(client, us, ids["Alex"], 10000, day=today, category="groceries")
+    add(client, us, ids["Sam"], 10000, kind="transfer", day=today, split={"mode": "equal", "members": [ids["Alex"]]})
     add(client, personal, personal["me"], 3000, day=today, category="sport")
     add(client, personal, personal["me"], 200000, day=today, kind="income", category="salary")
     s = client.get("/api/spending", params=F).json()
@@ -360,8 +377,8 @@ def test_spending_is_my_share_everywhere(client):
 
 def test_exports(client):
     g, m = trip(client, "Rui", name="Viagem à Índia 🐘")
-    add(client, g, m["Filipe"], 1001, title="=HYPERLINK(1)", note="çã")
-    add(client, g, m["Filipe"], 1000, currency="USD", title="Táxi 🚕")
+    add(client, g, m["Alex"], 1001, title="=HYPERLINK(1)", note="çã")
+    add(client, g, m["Alex"], 1000, currency="USD", title="Táxi 🚕")
     text = client.get(f"/api/groups/{g['id']}/export.csv", params=F).content.decode("utf-8-sig")
     rows = [line.split(";") for line in text.splitlines()]
     assert rows[1][1] == "'=HYPERLINK(1)" and rows[1][5] == "10,01" and rows[0][-1] == "Rui"
@@ -375,7 +392,7 @@ def test_exports(client):
 
 def test_receipts(client, tmp_path):
     g, m = trip(client, "Rui")
-    e = add(client, g, m["Filipe"], 1000)
+    e = add(client, g, m["Alex"], 1000)
     url = f"/api/expenses/{e['id']}/receipts"
     r = client.post(url, params=F, content=JPG).json()["receipts"][0]
     got = client.get(f"/api/receipts/{r['id']}", params=F)
@@ -400,7 +417,7 @@ def test_backup_snapshot(client, tmp_path):
 
     from app import backup
     g, m = trip(client, "Rui")
-    add(client, g, m["Filipe"], 1000)
+    add(client, g, m["Alex"], 1000)
     assert backup.main() == 0
     assert sqlite3.connect(tmp_path / "finance-snapshot.db").execute("SELECT COUNT(*) FROM expenses").fetchone()[0] == 1
 
@@ -428,9 +445,9 @@ def test_module_dependencies_point_down():
 
 
 def test_history_names_payments(client):
-    g, m = trip(client, "Sofia")
-    add(client, g, m["Sofia"], 1000, kind="transfer", title="Payment", split={"mode": "equal", "members": [m["Filipe"]]})
-    assert client.get(f"/api/groups/{g['id']}/events", params=F).json()[0]["title"] == "the payment from Sofia to Filipe"
+    g, m = trip(client, "Sam")
+    add(client, g, m["Sam"], 1000, kind="transfer", title="Payment", split={"mode": "equal", "members": [m["Alex"]]})
+    assert client.get(f"/api/groups/{g['id']}/events", params=F).json()[0]["title"] == "the payment from Sam to Alex"
 
 
 def test_every_endpoint_documents_its_answer(client):

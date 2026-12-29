@@ -1,7 +1,7 @@
 # Architecture
 
 ## Context and goals
-Filipe and Sofia want one place for shared, couple and personal expenses, without a commercial app that charges for the useful half or holds their data. Constraints: the only always-on machine is the Raspberry Pi 5 with Home Assistant OS, the ISP uses CGNAT (remote access is Tailscale), and nobody should have to maintain it. Same stack as `gym-tracker`, on purpose: one way of doing things.
+One place for shared, couple and personal expenses, without a commercial app that charges for the useful half or holds the data. Constraints: it runs on a Raspberry Pi 5 with Home Assistant OS, nothing is reachable from the internet (remote access is Tailscale), and nobody should have to maintain it. Same stack as `gym-tracker`, on purpose: one way of doing things.
 
 Goals, in order: adding an expense is quick and simple, sums are always right, private things stay private, zero maintenance.
 
@@ -52,11 +52,11 @@ GitHub: filipe-oliveiraa/finance-tracker ── CI ──▶ ghcr.io/filipe-oliv
 **Fewest payments.** Up to 12 people with a balance, an exact search (subsets that cancel out) gives the true minimum. Above that, largest debtor pays largest creditor.
 
 ## Security
-The app holds finances and the home Wi-Fi is shared with guests, so the rules are tighter than in gym-tracker.
+The app holds finances and a home Wi-Fi can have guests, so the rules are tighter than in gym-tracker.
 
 | Layer | Rule |
 |---|---|
-| Internet | Nothing reachable: CGNAT, no Funnel, no public port |
+| Internet | Nothing reachable: no Funnel, no public port |
 | Network | `guard` in `main.py` answers 403 unless the real peer address is loopback (tailscale serve, healthcheck), the Supervisor network 172.30.32.0/23 or a Tailscale address. `lan_access: true` turns this off |
 | Docker gateway | 172.30.32.1 is **not** trusted: Docker's port proxy makes IPv6 devices of the home network look like it |
 | Who is calling | `Tailscale-User-Login` believed only from 127.0.0.1 and mapped by the `logins` option; `X-Remote-User-*` only from the ingress proxy 172.30.32.2. A proven person always beats the `user` parameter |

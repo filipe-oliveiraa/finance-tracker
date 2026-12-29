@@ -4,9 +4,9 @@ What the app does today, from the user's side. Keep this in sync with every rele
 
 ## Spaces
 Everything lives in a space. The first start creates them:
-- **Us**: Filipe and Sofia together (when the add-on has exactly two people).
+- **Us**: both people together (when the add-on has exactly two people).
 - **Personal**: one each, only its owner sees it.
-- **Trips and groups**: "New trip or group" on Home. Name, icon, currency, who is in. People without the app are just a name; Filipe or Sofia add expenses for them.
+- **Trips and groups**: "New trip or group" on Home. Name, icon, currency, who is in. People without the app are just a name; whoever has the app adds expenses for them.
 
 A trip can be archived when it is over; it stays readable at the bottom of Home. Somebody can leave once settled up; their old expenses stay.
 
@@ -71,7 +71,7 @@ Per space: spreadsheet (CSV that opens right in a Portuguese Excel) and PDF stat
 ## People and privacy
 - Under the Home Assistant panel, the person is the one logged in. On Tailscale it is the owner of the phone, once `logins` is filled in. Otherwise the app asks once.
 - With a proven identity, nobody opens another person's personal space, by any route.
-- The home Wi-Fi alone does not open the app: guests use it too.
+- The home Wi-Fi alone does not open the app: guests may use it too.
 
 ## Help
 "How to use" in Me, next to the API documentation: one page with a picture and two sentences for each thing the app does, and a dinner to split in every way by tapping. Works offline too.

@@ -37,7 +37,7 @@ cd finance && DATA_DIR=/tmp/finance python -m uvicorn app.main:app --reload --po
 |---|---|
 | Phone, anywhere (Tailscale on) | `https://finance.<tailnet>.ts.net` |
 | Home Assistant sidebar or app | "Finance" panel (uses your HA login) |
-| Home Wi-Fi without Tailscale | Blocked on purpose (guests share it). See [docs/decisions.md](docs/decisions.md) |
+| Home Wi-Fi without Tailscale | Blocked on purpose (guests may share it). See [docs/decisions.md](docs/decisions.md) |
 | API docs | `/api/docs` on any of the above |
 
 ## How it fits together
@@ -55,7 +55,7 @@ Automatic, from [Conventional Commits](https://www.conventionalcommits.org): `fe
 ```bash
 ruff check finance tests tools && for f in finance/app/static/*.js; do node --check $f; done && pytest -q && python tests/e2e.py
 ```
-- Rules for changes (and for Claude): [CLAUDE.md](CLAUDE.md).
+- Rules for changes (also for coding agents): [CLAUDE.md](CLAUDE.md).
 - API change: regenerate the contract with `python tools/gen_openapi.py`.
 - Schema change: append a migration in `finance/app/db.py`, additive only.
 - This repo is public. Never commit real expenses, databases, exports, receipts, emails or keys.
@@ -72,5 +72,3 @@ ruff check finance tests tools && for f in finance/app/static/*.js; do node --ch
 | [docs/backlog.md](docs/backlog.md) | What is next |
 | [finance/CHANGELOG.md](finance/CHANGELOG.md) | Release notes (generated, shown in HA) |
 | [CLAUDE.md](CLAUDE.md) | Playbook for changing and releasing it |
-
-The Home Assistant side (Tailscale, backups, the rest of the house) is in the `ha-config` repo.

@@ -79,14 +79,14 @@ jobs:
         run: docker build -t finance:ci finance
       - name: Starts without Tailscale
         run: |
-          mkdir -p /tmp/d1 && echo '{"users":["Filipe","Sofia"],"lan_access":true}' > /tmp/d1/options.json
+          mkdir -p /tmp/d1 && echo '{"users":["Alex","Sam"],"lan_access":true}' > /tmp/d1/options.json
           docker run -d --init --name g1 -v /tmp/d1:/data -p 18098:8098 finance:ci
           for i in $(seq 1 30); do curl -fsS localhost:18098/healthz && break; sleep 1; done
           curl -fsS localhost:18098/api/config | tee /dev/stderr | jq -e '.https_url == null'
           docker exec g1 tailscale version
       - name: The home network is blocked by default, and forged headers do not open it
         run: |
-          mkdir -p /tmp/d3 && echo '{"users":["Filipe"]}' > /tmp/d3/options.json
+          mkdir -p /tmp/d3 && echo '{"users":["Alex"]}' > /tmp/d3/options.json
           docker run -d --init --name g3 -v /tmp/d3:/data -p 18101:8098 finance:ci
           for i in $(seq 1 30); do docker exec g3 wget -qO- http://127.0.0.1:8098/healthz && break; sleep 1; done
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:18101/api/config)" = 403
@@ -97,7 +97,7 @@ jobs:
           test "$(docker inspect -f '{{.State.ExitCode}}' g1)" = 0
       - name: Still serves the app when the Tailscale login fails
         run: |
-          mkdir -p /tmp/d2 && echo '{"users":["Filipe"],"tailscale_authkey":"tskey-auth-bogus","tailscale_hostname":"finance-ci","lan_access":true}' > /tmp/d2/options.json
+          mkdir -p /tmp/d2 && echo '{"users":["Alex"],"tailscale_authkey":"tskey-auth-bogus","tailscale_hostname":"finance-ci","lan_access":true}' > /tmp/d2/options.json
           docker run -d --init --name g2 -v /tmp/d2:/data -p 18100:8098 finance:ci
           for i in $(seq 1 90); do curl -fsS localhost:18100/healthz && break; sleep 1; done
           curl -fsS localhost:18100/healthz
