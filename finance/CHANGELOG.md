@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+### Features
+- Subscriptions and bills on Home, with the next payment
+### Fixes
+- The add sheet no longer shrinks when dragged with the keyboard open, dragging closes the keyboard
+
 ## 0.4.0
 ### Features
 - Subscriptions and bills, with what they cost you a month
