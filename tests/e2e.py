@@ -59,6 +59,26 @@ def seed(base):
                                                      "day": first.isoformat(), "paid": [{"member_id": me["me"]}]})
 
 
+# An iPhone 15 on iOS 26 as measured on a real one: 291 px of keyboard, and a glass bar of 68 px that floats above it
+IPHONE = """const has = CSS.supports.bind(CSS); CSS.supports = (...a) => a[0] === "-webkit-touch-callout" || has(...a);
+window.keyboard = (open, bounce = 0) => {
+  const v = visualViewport, set = (k, get) => Object.defineProperty(v, k, { configurable: true, get });
+  delete v.height; delete v.offsetTop;
+  if (open) { set("height", () => innerHeight - 291); set("offsetTop", () => bounce); }
+  v.dispatchEvent(new Event(bounce ? "scroll" : "resize"));
+};"""
+
+
+def drag(page, x, y, dy):
+    """A finger, slowly, so that touchmove runs as on a phone."""
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, 11):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y + dy * i / 10}]})
+        page.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chrome")
@@ -79,7 +99,9 @@ def main():
         seed(base)
         with sync_playwright() as p:
             browser = p.chromium.launch(**({"executable_path": args.chrome} if args.chrome else {}))
-            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light")
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light",
+                                      has_touch=True)
+            ctx.add_init_script(IPHONE)
             page = ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -116,11 +138,10 @@ def main():
             expect(page.locator("#x-result")).to_contain_text("16,25")
             shot("add")
 
-            # An iPhone 15 on iOS 26 as measured on a real one: 793 px of page, 291 of keyboard, and a glass bar that floats over
-            # the last 68 px above it. Every field and Save stay in sight, and nothing moves under the finger while typing
+            # With the keyboard open, on 793 px of page: every field and Save stay in sight, and nothing moves while typing
             page.set_viewport_size({"width": 393, "height": 793})
             page.wait_for_timeout(200)
-            page.evaluate("document.documentElement.style.cssText = '--kb: 291px; --glass: 68px'")
+            page.evaluate("keyboard(true)")
             page.locator("#x-title").focus()
             tops = set()
             for text in ("F", "Contin", "Farmácia Central"):
@@ -133,6 +154,20 @@ def main():
                 assert "head" in field or box["y"] >= head["y"] + head["height"] - 1, f"{field} is under the header"
                 assert box["y"] >= 0 and box["y"] + box["height"] <= 793 - 291 - 68, f"{field} is under the keyboard or its bar"
             shot("add-keyboard")
+            # The page bounces under a finger and reports nonsense: the sheet stays right above the keyboard
+            page.evaluate("keyboard(true, -212)")
+            page.wait_for_timeout(400)
+            box = page.locator(".sheet-body").bounding_box()
+            assert abs(box["y"] + box["height"] - (793 - 291)) < 2, f"the sheet left the keyboard: {box}"
+            # Dragging it puts the keyboard away and shows everything; a row of chips still slides without that
+            page.locator("#x-title").focus()
+            drag(page, 200, 420, -60)
+            assert page.evaluate("document.activeElement.tagName") != "INPUT", "the keyboard stays open"
+            page.evaluate("keyboard(false)")
+            page.wait_for_timeout(200)
+            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--kb')") == "0px"
+            expect(sheet.get_by_role("button", name="Note, receipt, repeat, income")).to_be_in_viewport(ratio=1)
+            shot("add-dragged")
             page.set_viewport_size({"width": 390, "height": 844})
             sheet.locator(".gold").click()
             expect(toast).to_contain_text("Saved")
@@ -287,7 +322,9 @@ def main():
 
             # Subscriptions and bills: added once, counted a month, added to the expenses only on their day
             page.goto(base + "#/stats")
-            view.get_by_role("link", name="Subscriptions and bills").click()
+            expect(view.get_by_role("link", name="Subscriptions and bills")).to_be_visible()
+            page.goto(base + "#/")
+            view.get_by_role("link", name="Subscriptions and bills").click()     # from Home too
             shot("subs-empty")
             today = date.today()
 
@@ -329,6 +366,9 @@ def main():
             view.get_by_role("link", name="Spending").click()
             expect(view.locator("a.space", has_text="Subscriptions and bills")).to_contain_text("345,98")
             shot("subs-card")
+            page.goto(base + "#/")
+            expect(view.locator("a.space", has_text="Subscriptions and bills")).to_contain_text("Next: Renda")
+            shot("subs-home")
 
             # Sam sees the shared spaces, never Alex's personal one
             page.goto(base + "#/me")

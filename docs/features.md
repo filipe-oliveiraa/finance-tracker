@@ -57,7 +57,7 @@ Pick the currency next to the amount. The app uses the central bank reference ra
 Over every space, by title, note, person, item or amount, without caring about accents. Filter by category and month.
 
 ## Subscriptions and bills
-In Spending, from the card under the chart. Everything that repeats, in every space you are in.
+From Home, or in Spending from the card under the chart: what they cost a month and which one is next. Everything that repeats, in every space you are in.
 - **What it costs you a month and a year**: your share only, each one spread evenly. 120 € a year count 10 € a month here, and 120 € in Spending on the day they are paid. Subscriptions apart from rent, bills and the rest.
 - **Still to come** and **paid** this month, what comes **later**, and what is **stopped**.
 - **Add subscription or bill**: like an expense, with how often and the next payment. It becomes an expense by itself on that day, not before. A day in the past also adds the payments since then.

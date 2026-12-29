@@ -41,7 +41,7 @@ async function viewGuide() {
     <div class="chips" role="group" aria-label="Jump to">${parts.map(([id, name]) => `<button class="chip sm" data-jump="${id}">${name}</button>`).join("")}</div>
     ${parts.map(([id, , title, pic, text]) => part(id, title, pic, text)).join("")}
     <section class="g-part"><h2>Good to know</h2><div class="rows g-tips">
-      <p><b>Subscriptions, rent and bills</b> add themselves on the day: put them in <a class="inline-link g-in" href="#/stats/fixed">Subscriptions and bills</a>, in Spending.</p>
+      <p><b>Subscriptions, rent and bills</b> add themselves on the day: put them in <a class="inline-link g-in" href="#/stats/fixed">Subscriptions and bills</a>, on Home.</p>
       <p><b>Receipts</b> can be a photo or a PDF, in the same place.</p>
       <p><b>Friends without the app</b> can get a summary from Balances, or a PDF from the space's settings.</p>
       <p><b>If the app doesn't open</b>, check that Tailscale is on.</p></div></section>

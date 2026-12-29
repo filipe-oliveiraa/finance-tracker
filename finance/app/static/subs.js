@@ -3,9 +3,9 @@
 // use the expense form (expense.js) with {repeats: true}.
 
 const fixedCard = (r) => {
-  const on = r.items.some((i) => i.active);
-  return `<div class="rows"><a class="space" href="#/stats/fixed"><span class="grow"><b>Subscriptions and bills</b>
-    <span class="dim">${!on ? "Add what you pay every month" : r.to_come ? `${money(r.to_come)} still to come this month` : "Nothing more to come this month"}</span></span>
+  const on = r.items.some((i) => i.active), next = r.items.find((i) => i.active);   // sorted by date
+  return `<div class="rows"><a class="space" href="#/stats/fixed"><span class="emoji" aria-hidden="true">🔁</span><span class="grow"><b>Subscriptions and bills</b>
+    <span class="dim">${on ? `Next: ${esc(next.template.title)}, ${dayLabel(next.next_day)}` : "Add Netflix, rent, the gym"}</span></span>
     ${on ? `<span class="num">${money(r.monthly)}<small class="dim">a month</small></span>` : ""}</a></div>`;
 };
 const every = (r) => repeatText(r).toLowerCase();

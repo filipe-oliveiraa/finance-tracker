@@ -21,7 +21,7 @@ function pendingRows(gid) {
 }
 
 async function viewHome() {
-  const [gs, sp, last] = await Promise.all([loadGroups(), api("spending").catch(() => null), api("expenses?limit=5").catch(() => ({ expenses: [] }))]);
+  const [gs, sp, last, fixed] = await Promise.all([loadGroups(), api("spending").catch(() => null), api("expenses?limit=5").catch(() => ({ expenses: [] })), api("recurring").catch(() => null)]);
   const spent = (g) => sp?.by_space.find((x) => x.id === g.id)?.amount;
   const live = gs.filter((g) => !g.archived_at), old = gs.filter((g) => g.archived_at);
   const diff = sp ? sp.total - sp.same_point : 0;
@@ -33,6 +33,7 @@ async function viewHome() {
     <h2>Spaces</h2>
     <div class="rows">${live.map((g) => spaceRow(g, spent(g))).join("")}</div>
     <button class="btn wide" data-new>New trip or group</button>
+    ${fixed ? `<h2>Every month</h2>${fixedCard(fixed)}` : ""}
     ${last.expenses.length ? `<h2>Latest</h2><div class="rows">${last.expenses.filter((e) => groupById(e.group_id)).map((e) => expenseRow(e, groupById(e.group_id), true)).join("")}</div>` : ""}
     ${old.length ? `<details class="fold"><summary>Archived (${old.length})</summary><div class="rows">${old.map((g) => spaceRow(g)).join("")}</div></details>` : ""}`;
   view.onclick = (ev) => {

@@ -3,6 +3,8 @@
 Newest first within each section. Add a line when a choice is made or reversed, with the reason.
 
 ## Product
+- **Dragging a sheet puts the keyboard away** (2026-12-29), as in iPhone apps: options below the keyboard come into view without typing first. A drag with nothing to scroll is stopped, because iOS then moves the page behind the sheet and reports offsets below zero, which shrank the sheet to a strip. Offsets below zero are ignored too, and the size is checked again while somebody types.
+- **Subscriptions and bills has a card on Home too** (2026-12-29): behind Spending alone it was hard to find. Not a tab: it is opened a few times a month, and the four tabs are used daily.
 - **Subscriptions are typed, not read from the bank** (2026-12-29). They are few, change little and take a minute each. Reading them from the bank needs a licensed company in between that sees every transaction. Budget apps that do it (Monarch, Rocket Money) inspired the page: still to come, paid, and a price that changed.
 - **Yearly costs count one twelfth in the monthly figure, and in full in Spending** (2026-12-29). The first answers "what does my life cost a month", the second matches the bank statement.
 - **Rent and bills sit with the subscriptions** (2026-12-29): the useful number is what is already spoken for. No calendar and no catalogue of logos: with a dozen lines, a list by date reads better on a phone.
