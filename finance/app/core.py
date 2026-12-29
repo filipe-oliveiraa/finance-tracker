@@ -11,8 +11,9 @@ from fastapi import HTTPException, Query, Request
 
 from . import db
 
+HOME = "EUR"  # currency of the personal overview
 STATIC = Path(__file__).parent / "static"
-API_VERSION = "1.0.0"  # bump on API changes (minor: additive, major: breaking); independent of the add-on version
+API_VERSION = "1.1.0"  # bump on API changes (minor: additive, major: breaking); independent of the add-on version
 VERSION = os.environ.get("FIN_VERSION", "dev")
 INGRESS_IP = "172.30.32.2"  # the Supervisor's ingress proxy
 _conn = None

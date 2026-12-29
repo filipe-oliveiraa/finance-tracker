@@ -1,7 +1,7 @@
 """Finance Tracker: FastAPI app. Wires the routers (one module per area), the network guard, static files and pages.
 
 Layers: money (arithmetic), db, core (database, people, access), fx and ledger (rules), then the routers groups,
-expenses, stats, export and system. See docs/architecture.md.
+expenses, repeating, stats, export and system. See docs/architecture.md.
 """
 import asyncio
 import contextlib
@@ -13,15 +13,16 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import expenses, export, groups, stats, system
+from . import expenses, export, groups, repeating, stats, system
 from .core import API_VERSION, STATIC, VERSION, lan_access
 from .ledger import run_recurring
 
 TAGS = [
     {"name": "Spaces", "description": "Trips, the couple's space and personal spaces: people, balances, saved splits, "
-                                      "repeating expenses, history with undo."},
+                                      "history with undo."},
     {"name": "Expenses", "description": "Expenses, shared income and payments between people. Amounts are integers in "
                                         "minor units (cents)."},
+    {"name": "Repeating", "description": "Subscriptions, rent and bills: what adds itself, and what it costs a person a month."},
     {"name": "Receipts", "description": "Photos and PDFs attached to an expense."},
     {"name": "Statistics", "description": "Spending per space, and what a person really spent."},
     {"name": "Export", "description": "CSV, PDF and JSON."},
@@ -137,5 +138,5 @@ def swagger_ui():
                                swagger_ui_parameters={"defaultModelsExpandDepth": 0, "displayRequestDuration": True})
 
 
-for _r in (groups, expenses, stats, export, system):
+for _r in (groups, expenses, repeating, stats, export, system):
     app.include_router(_r.router)

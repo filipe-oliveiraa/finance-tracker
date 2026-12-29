@@ -301,14 +301,27 @@ def template_of(b: ExpenseIn):
     return json.dumps(keep)
 
 
-def add_recurring(g, b: ExpenseIn, user):
+def set_template(g, r, b: ExpenseIn):
+    """New values from the next time on. A new price keeps the old one, to show what it was."""
+    old = json.loads(r["template"])
+    if old["amount"] != b.amount and (old["currency"] or g["currency"]) == (b.currency or g["currency"]):
+        ex("UPDATE recurring SET prev_amount = ?, price_day = ? WHERE id = ?",
+           (old["amount"], local_today().isoformat(), r["id"]))
+    elif old["amount"] != b.amount:
+        ex("UPDATE recurring SET prev_amount = NULL, price_day = NULL WHERE id = ?", (r["id"],))
+    ex("UPDATE recurring SET template = ? WHERE id = ?", (template_of(b), r["id"]))
+
+
+def add_recurring(g, b: ExpenseIn, user, first=False):
+    """`first`: the one on `b.day` is still to be added; otherwise it is the expense being saved."""
     r = b.repeat
     if r.end_day and r.end_day < b.day:
         raise bad("The last day is before the first one")
-    return ex("""INSERT INTO recurring(group_id, template, unit, every, start_day, next_day, end_day, created_by)
-                 VALUES (?,?,?,?,?,?,?,?)""",
-              (g["id"], template_of(b), r.unit, r.every, b.day.isoformat(), occurrence(b.day, r.unit, r.every, 1).isoformat(),
-               r.end_day.isoformat() if r.end_day else None, user))
+    return ex("""INSERT INTO recurring(group_id, template, unit, every, start_day, next_day, end_day, created_by, key)
+                 VALUES (?,?,?,?,?,?,?,?,?)""",
+              (g["id"], template_of(b), r.unit, r.every, b.day.isoformat(),
+               occurrence(b.day, r.unit, r.every, 0 if first else 1).isoformat(),
+               r.end_day.isoformat() if r.end_day else None, user, b.key if first else None))
 
 
 def run_recurring(today: date | None = None):

@@ -4,11 +4,10 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 
 from . import fx
-from .core import local_today, my_group_ids, q, space, viewer
+from .core import HOME, local_today, my_group_ids, q, space, viewer
 from .schemas import SpaceStats, Spending, returns
 
 router = APIRouter()
-HOME = "EUR"  # currency of the personal overview
 
 
 def month_add(month: str, k: int) -> str:

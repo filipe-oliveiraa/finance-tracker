@@ -120,7 +120,7 @@ def export_json(user: str = Depends(viewer)):
     for gid in my_group_ids(user):
         g = space(gid, user)
         g["recurring"] = [{**r, "template": json.loads(r["template"])}
-                          for r in q("SELECT * FROM recurring WHERE group_id = ?", (gid,))]
+                          for r in q("SELECT * FROM recurring WHERE group_id = ? AND deleted_at IS NULL", (gid,))]
         g["entries"] = oldest_first(gid)
         out["groups"].append(g)
     return Response(json.dumps(out, ensure_ascii=False, indent=1), media_type="application/json",

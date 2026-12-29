@@ -1,6 +1,20 @@
 {
   "components": {
     "schemas": {
+      "Added": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Added",
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": false,
         "properties": {
@@ -766,6 +780,158 @@
         "title": "ExportSpace",
         "type": "object"
       },
+      "FixedCost": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "due": {
+            "description": "Days still to come this month",
+            "items": {
+              "type": "string"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "end_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Day"
+          },
+          "every": {
+            "title": "Every",
+            "type": "integer"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "next_day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Next Day",
+            "type": "string"
+          },
+          "paid": {
+            "description": "Your part of what it already added this month, in euros (cents)",
+            "title": "Paid",
+            "type": "integer"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your part of each payment, in euros (cents); null without an exchange rate",
+            "title": "Share"
+          },
+          "spent": {
+            "description": "Your part of all of them, in the space's currency",
+            "title": "Spent",
+            "type": "integer"
+          },
+          "start_day": {
+            "description": "YYYY-MM-DD",
+            "examples": [
+              "2026-12-24"
+            ],
+            "title": "Start Day",
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          },
+          "times": {
+            "description": "Payments so far",
+            "title": "Times",
+            "type": "integer"
+          },
+          "unit": {
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "was": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Price before the last change, in the currency of the template",
+            "title": "Was"
+          },
+          "was_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Day the price was changed",
+            "title": "Was Until"
+          },
+          "yearly": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your part of a year, in euros (cents)",
+            "title": "Yearly"
+          }
+        },
+        "required": [
+          "id",
+          "unit",
+          "every",
+          "start_day",
+          "next_day",
+          "end_day",
+          "active",
+          "template",
+          "group_id",
+          "share",
+          "yearly",
+          "was",
+          "was_until",
+          "due",
+          "paid",
+          "times",
+          "spent"
+        ],
+        "title": "FixedCost",
+        "type": "object"
+      },
       "GroupIn": {
         "properties": {
           "currency": {
@@ -1456,6 +1622,66 @@
         "title": "Repeat",
         "type": "object"
       },
+      "Repeating": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FixedCost"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "monthly": {
+            "description": "Your fixed costs a month, each one spread evenly over the year",
+            "title": "Monthly",
+            "type": "integer"
+          },
+          "paid": {
+            "description": "Already added this month",
+            "title": "Paid",
+            "type": "integer"
+          },
+          "to_come": {
+            "description": "Still to come this month",
+            "title": "To Come",
+            "type": "integer"
+          },
+          "unconverted": {
+            "description": "Left out of the totals: no exchange rate was found",
+            "title": "Unconverted",
+            "type": "integer"
+          },
+          "yearly": {
+            "description": "Minor units (cents)",
+            "examples": [
+              3250
+            ],
+            "title": "Yearly",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "month",
+          "monthly",
+          "yearly",
+          "paid",
+          "to_come",
+          "unconverted",
+          "items"
+        ],
+        "title": "Repeating",
+        "type": "object"
+      },
       "Space": {
         "additionalProperties": false,
         "properties": {
@@ -1969,7 +2195,7 @@
   "info": {
     "description": "Shared and personal expenses for the household. Reachable only over the tailnet and Home Assistant ingress; the caller is identified by them when possible, otherwise by the `user` parameter.",
     "title": "Finance Tracker API",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4079,15 +4305,188 @@
             "description": "Invalid value"
           }
         },
-        "summary": "Repeating expenses",
+        "summary": "Repeating expenses of a space",
         "tags": [
-          "Spaces"
+          "Repeating"
+        ]
+      },
+      "post": {
+        "description": "An expense with `repeat`; `day` is the next payment. Unlike an expense with `repeat`, nothing is added before\nthat day comes. With a day in the past, the payments since then are added too.",
+        "operationId": "add_rule_api_groups__gid__recurring_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Added"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Add a subscription or bill",
+        "tags": [
+          "Repeating"
         ]
       }
     },
     "/api/groups/{gid}/recurring/{rid}": {
+      "delete": {
+        "description": "The expenses it added stay, unless `payments` is true: then they are deleted too (Undo right after adding).",
+        "operationId": "delete_rule_api_groups__gid__recurring__rid__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "payments",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Payments",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Remove from the list",
+        "tags": [
+          "Repeating"
+        ]
+      },
       "patch": {
-        "description": "What was already added stays. Resuming adds the ones missed meanwhile.",
+        "description": "What was already added stays. Resuming goes on from the next date: what fell in between was not paid.",
         "operationId": "patch_recurring_api_groups__gid__recurring__rid__patch",
         "parameters": [
           {
@@ -4176,9 +4575,100 @@
             "description": "Invalid value"
           }
         },
-        "summary": "Stop or resume a repeating expense",
+        "summary": "Stop or resume",
         "tags": [
-          "Spaces"
+          "Repeating"
+        ]
+      },
+      "put": {
+        "description": "Replaces every field, from the next payment on: what was already added stays. `day` is the next payment.",
+        "operationId": "put_rule_api_groups__gid__recurring__rid__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gid",
+            "required": true,
+            "schema": {
+              "title": "Gid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Does not exist, or this person may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Change a subscription or bill",
+        "tags": [
+          "Repeating"
         ]
       }
     },
@@ -4429,6 +4919,61 @@
         ]
       }
     },
+    "/api/recurring": {
+      "get": {
+        "description": "Every repeating expense of the spaces you are in, with your share in euros. `monthly` spreads each one evenly:\n120 \u20ac a year count 10 \u20ac a month. `paid` and `to_come` are what this month really has. Repeating income and archived\nspaces are left out.",
+        "operationId": "fixed_costs_api_recurring_get",
+        "parameters": [
+          {
+            "description": "Person using the app (one of `users`)",
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "description": "Person using the app (one of `users`)",
+              "title": "User",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Repeating"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown person"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid value"
+          }
+        },
+        "summary": "Subscriptions, rent and bills: a person's fixed costs",
+        "tags": [
+          "Repeating"
+        ]
+      }
+    },
     "/api/spending": {
       "get": {
         "description": "`mine`: your share of shared expenses plus your personal ones. `shared`: the whole of what the couple's space\nspent. In euros; other currencies use the reference rate of the day. `same_point` is last month up to the same day,\na fair comparison while the month is still running.",
@@ -4616,12 +5161,16 @@
   },
   "tags": [
     {
-      "description": "Trips, the couple's space and personal spaces: people, balances, saved splits, repeating expenses, history with undo.",
+      "description": "Trips, the couple's space and personal spaces: people, balances, saved splits, history with undo.",
       "name": "Spaces"
     },
     {
       "description": "Expenses, shared income and payments between people. Amounts are integers in minor units (cents).",
       "name": "Expenses"
+    },
+    {
+      "description": "Subscriptions, rent and bills: what adds itself, and what it costs a person a month.",
+      "name": "Repeating"
     },
     {
       "description": "Photos and PDFs attached to an expense.",

@@ -3,6 +3,11 @@
 Newest first within each section. Add a line when a choice is made or reversed, with the reason.
 
 ## Product
+- **Subscriptions are typed, not read from the bank** (2026-12-29). They are few, change little and take a minute each. Reading them from the bank needs a licensed company in between that sees every transaction. Budget apps that do it (Monarch, Rocket Money) inspired the page: still to come, paid, and a price that changed.
+- **Yearly costs count one twelfth in the monthly figure, and in full in Spending** (2026-12-29). The first answers "what does my life cost a month", the second matches the bank statement.
+- **Rent and bills sit with the subscriptions** (2026-12-29): the useful number is what is already spoken for. No calendar and no catalogue of logos: with a dozen lines, a list by date reads better on a phone.
+- **A subscription is not an expense until its day comes** (2026-12-29), so balances never include the future. An expense marked as repeating is still saved right away.
+- **Resuming skips what was missed** (2026-12-29, reverses adding it). A paused subscription was not paid meanwhile.
 - **The main button of a sheet is in its header** (2026-12-26, reverses the Save strip of 0.3.0 the same day). iOS 26 floats a glass bar (arrows and tick) over the page above the keyboard, and `visualViewport` does not count it: it covered Save on a real iPhone. The header is the one place no keyboard reaches, and Save is always in the same spot. Measured on it: 793 px of page, 291 of keyboard, 68 of glass bar (`--glass`).
 - **Calmer sizes, whole form above the keyboard** (2026-12-26): things were too big. Main figures 32 px instead of 48, the typed amount 30 instead of 40, text 16 (the iOS minimum without zoom). The add sheet must fit above an open keyboard. Buttons look smaller but keep 44 px for the finger (a transparent border, `background-clip: padding-box`). Category, date and "What for" lost their labels: the content says what they are, and screen readers still get a name.
 - **Simplicity decides** (2026-12-24). Adding is amount, what for, Save. Options sit behind one tap. No dialogs: Undo instead.

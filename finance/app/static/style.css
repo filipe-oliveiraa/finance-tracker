@@ -118,6 +118,11 @@ label.field > input, label.field > select { font-size: 16px; margin-top: 3px; di
 .leader i { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--line); transform: translateY(-4px); }
 .leader.total { font-weight: 700; font-size: 17px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
 
+/* subscriptions and bills */
+.rows + .dim, .btn.wide + .dim, .two + .dim { margin-top: 10px; }
+.h-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.space > .num { text-align: right; font-weight: 600; }
+
 /* charts */
 .hbars { display: grid; gap: 4px; }
 .hb { display: block; padding: 7px 0; min-height: var(--tap); }

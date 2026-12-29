@@ -285,6 +285,51 @@ def main():
             expect(view).to_contain_text("found")
             shot("search")
 
+            # Subscriptions and bills: added once, counted a month, added to the expenses only on their day
+            page.goto(base + "#/stats")
+            view.get_by_role("link", name="Subscriptions and bills").click()
+            shot("subs-empty")
+            today = date.today()
+
+            def subscription(amount, title, space, day, repeat=None, category=None):
+                view.get_by_role("button", name="Add subscription or bill").click()
+                sheet.get_by_role("radio", name=space).click()
+                page.locator("#x-amount").fill(amount)
+                page.locator("#x-title").fill(title)
+                if repeat:
+                    page.locator("#x-rep").select_option(repeat)
+                page.locator("#x-day").fill(day.isoformat())
+                if category:
+                    expect(page.locator("#x-cat")).to_have_value(category)
+                shot(f"subs-add-{title.lower()}")
+                sheet.get_by_role("button", name="Save").click()
+                expect(view).to_contain_text(title)
+            subscription("13,98", "Netflix", "Us", today, category="subscriptions")
+            subscription("120", "Seguro", "Personal", today + timedelta(days=100), repeat="year", category="bills")
+            subscription("650", "Renda", "Us", (today.replace(day=28) + timedelta(days=10)).replace(day=5), category="rent")
+            subscription("2,99", "iCloud", "Personal", today + timedelta(days=40))
+            expect(view.locator(".figure")).to_have_text(re.compile("344,98"))       # 6,99 + 325 + 2,99 + 10 a month
+            expect(view).to_contain_text("Paid in")
+            shot("subs")
+            view.get_by_role("button", name="Netflix").click()
+            shot("subs-one")
+            sheet.get_by_role("button", name="Edit").click()
+            page.locator("#x-amount").fill("15,98")
+            shot("subs-edit")
+            sheet.get_by_role("button", name="Save").click()
+            expect(view.get_by_role("button", name="Netflix")).to_contain_text(re.compile("now 15,98"))
+            view.get_by_role("button", name="iCloud").click()
+            sheet.get_by_role("button", name="Stop").click()
+            expect(view).to_contain_text("Stopped")
+            page.locator("#toast").get_by_role("button", name="Undo").click()
+            expect(view.locator("h2", has_text="Stopped")).to_have_count(0)
+            subscription("5", "Engano", "Personal", today)
+            page.locator("#toast").get_by_role("button", name="Undo").click()
+            expect(view.get_by_role("button", name="Engano")).to_have_count(0)
+            view.get_by_role("link", name="Spending").click()
+            expect(view.locator("a.space", has_text="Subscriptions and bills")).to_contain_text("345,98")
+            shot("subs-card")
+
             # Sam sees the shared spaces, never Alex's personal one
             page.goto(base + "#/me")
             page.get_by_role("button", name="I am somebody else").click()
@@ -319,7 +364,8 @@ def main():
             # Accessibility floor in light and dark: 44 px targets, readable contrast, names, no sideways scroll
             for scheme in ("light", "dark"):
                 page.emulate_media(color_scheme=scheme)
-                for route_ in ("#/", "#/stats", "#/search", "#/me", "#/me/categories", "#/me/deleted", "#/me/guide", f"#/g/{gid}",
+                for route_ in ("#/", "#/stats", "#/stats/fixed", "#/search", "#/me", "#/me/categories", "#/me/deleted",
+                               "#/me/guide", f"#/g/{gid}",
                                f"#/g/{gid}/balances", f"#/g/{gid}/stats", f"#/g/{gid}/settings", f"#/g/{gid}/history"):
                     page.goto(base + route_)
                     audit(f"{scheme} {route_}")
@@ -331,6 +377,13 @@ def main():
                 sheet.get_by_role("button", name="Note, receipt, repeat, income").click()
                 audit(f"{scheme} add")
                 shot(f"add-{scheme}")
+                sheet.get_by_role("button", name="Cancel").click()
+                page.goto(base + "#/stats/fixed")
+                shot(f"subs-{scheme}")
+                view.get_by_role("button", name="Netflix").click()
+                audit(f"{scheme} one subscription")
+                sheet.get_by_role("button", name="Edit").click()
+                audit(f"{scheme} change a subscription")
                 sheet.get_by_role("button", name="Cancel").click()
             page.goto(base + "#/")
             shot("home-dark")

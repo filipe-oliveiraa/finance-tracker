@@ -72,6 +72,14 @@ MIGRATIONS: list[tuple[int, str]] = [
     CREATE INDEX events_group ON events(group_id, id);
     CREATE TABLE user_settings (user TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (user, key))
     """),
+    (2, """
+    ALTER TABLE recurring ADD COLUMN key TEXT;
+    ALTER TABLE recurring ADD COLUMN prev_amount INTEGER;
+    ALTER TABLE recurring ADD COLUMN price_day TEXT;
+    ALTER TABLE recurring ADD COLUMN deleted_at TEXT;
+    CREATE UNIQUE INDEX recurring_key ON recurring(key);
+    CREATE INDEX expenses_recurring ON expenses(recurring_id)
+    """),
 ]
 
 

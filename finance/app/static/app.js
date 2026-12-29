@@ -59,7 +59,7 @@ async function render() {
   try {
     if (page === "g") {
       if (b === "settings") await viewSpaceSettings(a); else if (b === "history") await viewHistory(a); else await viewSpace(a, b);
-    } else if (page === "stats") await viewSpending(a);
+    } else if (page === "stats") await (a === "fixed" ? viewFixed() : viewSpending(a));
     else if (page === "search") await viewSearch(a, b);
     else if (page === "me") await (a === "categories" ? viewCategories() : a === "deleted" ? viewDeleted() : a === "guide" ? viewGuide() : viewMe());
     else await viewHome();

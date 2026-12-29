@@ -56,8 +56,19 @@ Pick the currency next to the amount. The app uses the central bank reference ra
 ## Search
 Over every space, by title, note, person, item or amount, without caring about accents. Filter by category and month.
 
+## Subscriptions and bills
+In Spending, from the card under the chart. Everything that repeats, in every space you are in.
+- **What it costs you a month and a year**: your share only, each one spread evenly. 120 € a year count 10 € a month here, and 120 € in Spending on the day they are paid. Subscriptions apart from rent, bills and the rest.
+- **Still to come** and **paid** this month, what comes **later**, and what is **stopped**.
+- **Add subscription or bill**: like an expense, with how often and the next payment. It becomes an expense by itself on that day, not before. A day in the past also adds the payments since then.
+- Tap one to change the price, the dates, who pays or the split, from the next payment on. The old price stays in sight for two months.
+- **Stop** and **Resume**: what fell in between is not added, since it was not paid. A stopped one can leave the list; its expenses stay.
+- In another currency, in euros at today's rate.
+- Repeating income does not show here.
+
 ## Repeating
-Every week, 2 weeks, month, 3 months or year, with an optional end. The 31st becomes the last day of shorter months. Editing one can change the next ones too. Stop or resume them in the space's settings.
+Any expense can also repeat when you add it, behind "Note, receipt, repeat, income": it shows in the list above too.
+Every week, 2 weeks, month, 3 months or year, with an optional end. The 31st becomes the last day of shorter months. Editing one can change the next ones too. Stop or resume them in Subscriptions and bills, or in the space's settings.
 
 ## History and undo
 Each space keeps who added, changed or deleted what and when, with Undo on the last change of each expense. Deleted expenses can be brought back in Me.

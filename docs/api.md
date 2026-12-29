@@ -61,7 +61,9 @@ The answer has `entries`: per person `paid` and `owed`, in the space's currency,
 | `GET`, `PATCH /api/groups/{gid}` | One space; rename, icon, `simplify`, `archived`, `default_split` |
 | `POST /api/groups/{gid}/members`, `PATCH .../{mid}` | Add; rename, `pay_info`, `active: false` to leave |
 | `POST /api/groups/{gid}/presets`, `DELETE .../{pid}` | Saved splits |
-| `GET /api/groups/{gid}/recurring`, `PATCH .../{rid}` | Repeating expenses; stop or resume |
+| `GET /api/recurring` | Your fixed costs over every space: per month and year, paid and still to come this month |
+| `GET`, `POST /api/groups/{gid}/recurring` | Repeating expenses of a space; add one (an expense with `repeat`, `day` = next payment, `key` against repeats) |
+| `PUT`, `PATCH`, `DELETE .../{rid}` | Change from the next payment on; stop or resume; remove (`payments=true` also deletes what it added) |
 | `GET /api/groups/{gid}/events`, `POST .../{eid}/undo` | History; undo the last change of an expense |
 | `GET /api/groups/{gid}/stats?month=` | Spending of a space |
 | `GET /api/groups/{gid}/export.csv?style=pt`, `export.pdf` | Spreadsheet (`pt` or `en` numbers), statement |

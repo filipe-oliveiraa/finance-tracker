@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from . import db, fx
 from .core import ex, my_group_ids, norm, now, q, q1, space, tx, viewer
-from .ledger import ExpenseIn, create, expense_rows, set_deleted, template_of, update
+from .ledger import ExpenseIn, create, expense_rows, set_deleted, set_template, update
 from .schemas import Category, Expense, ExpenseList, Ok, Rate, Title, returns, returns_file
 
 router = APIRouter()
@@ -80,7 +80,7 @@ def put_expense(eid: int, body: ExpenseIn, future: bool = False, user: str = Dep
     with tx():
         update(g, row, body, user)
         if future and row["recurring_id"]:
-            ex("UPDATE recurring SET template = ? WHERE id = ?", (template_of(body), row["recurring_id"]))
+            set_template(g, q1("SELECT * FROM recurring WHERE id = ?", (row["recurring_id"],)), body)
     return one(eid)
 
 

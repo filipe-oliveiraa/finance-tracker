@@ -1,4 +1,4 @@
-"""Spaces (trips, the couple, personal), their people, balances, saved splits, repeating expenses and history."""
+"""Spaces (trips, the couple, personal), their people, balances, saved splits and history."""
 import json
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from .core import ex, my_group_ids, now, q, q1, record, space, tx, users, viewer
 from .ledger import ExpenseIn, Split, balances, plan, run_recurring, set_deleted, update
-from .schemas import Event, Recurring, Space, Undone, returns
+from .schemas import Event, Space, Undone, returns
 
 router = APIRouter()
 CUR = r"^[A-Z]{3}$"
@@ -42,10 +42,6 @@ class MemberPatch(BaseModel):
 class PresetIn(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     split: Split
-
-
-class RecurringPatch(BaseModel):
-    active: bool
 
 
 def full(gid, user):
@@ -177,30 +173,6 @@ def delete_preset(gid: int, pid: int, user: str = Depends(viewer)):
     space(gid, user)
     ex("DELETE FROM split_presets WHERE id = ? AND group_id = ?", (pid, gid))
     return full(gid, user)
-
-
-# ---------- repeating ----------
-def recurring_of(gid):
-    return [{**{k: r[k] for k in ("id", "unit", "every", "start_day", "next_day", "end_day")}, "active": bool(r["active"]),
-             "template": json.loads(r["template"])}
-            for r in q("SELECT * FROM recurring WHERE group_id = ? ORDER BY active DESC, next_day", (gid,))]
-
-
-@router.get("/api/groups/{gid}/recurring", tags=["Spaces"], summary="Repeating expenses",
-            **returns(list[Recurring], 404))
-def list_recurring(gid: int, user: str = Depends(viewer)):
-    space(gid, user)
-    return recurring_of(gid)
-
-
-@router.patch("/api/groups/{gid}/recurring/{rid}", tags=["Spaces"], summary="Stop or resume a repeating expense",
-              **returns(list[Recurring], 404))
-def patch_recurring(gid: int, rid: int, body: RecurringPatch, user: str = Depends(viewer)):
-    """What was already added stays. Resuming adds the ones missed meanwhile."""
-    space(gid, user)
-    ex("UPDATE recurring SET active = ? WHERE id = ? AND group_id = ?", (int(body.active), rid, gid))
-    run_recurring()
-    return recurring_of(gid)
 
 
 # ---------- history ----------

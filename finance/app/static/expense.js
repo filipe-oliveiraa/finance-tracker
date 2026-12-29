@@ -8,7 +8,7 @@ const GUESS = [
   ["restaurants", "jantar almoco restaurante pizza sushi burger mcdonald uber eats glovo bolt food tasca dinner lunch restaurant brunch marisqueira churrasqueira cervejaria tascas petiscos"],
   ["drinks", "cafe pastelaria bar cerveja copos coffee drinks beer starbucks padaria"],
   ["rent", "renda prestacao hipoteca rent mortgage condominio"],
-  ["bills", "luz agua gas edp galp endesa digi meo nos vodafone internet electricity water"],
+  ["bills", "seguro insurance luz agua gas edp galp endesa digi meo nos vodafone internet electricity water"],
   ["household", "ikea leroy detergente limpeza primark casa cleaning"],
   ["car", "gasolina gasoleo combustivel portagem via verde estacionamento oficina fuel parking toll emel"],
   ["transport", "uber bolt metro comboio cp autocarro taxi navegante train bus"],
@@ -17,7 +17,7 @@ const GUESS = [
   ["health", "farmacia medico dentista consulta pharmacy doctor"],
   ["sport", "ginasio gym padel"],
   ["fun", "cinema concerto bilhetes museu jogo tickets concert"],
-  ["subscriptions", "netflix spotify icloud disney hbo youtube chatgpt claude"],
+  ["subscriptions", "netflix spotify icloud disney hbo youtube chatgpt claude hbo dropbox audible nintendo playstation xbox patreon"],
   ["pets", "veterinario racao vet"],
   ["gifts", "prenda presente gift"],
   ["salary", "salario ordenado vencimento salary"],
@@ -52,14 +52,15 @@ function splitText(g, s, short = false) {
 }
 
 let titlesCache = [];
-// opts: {gid} new; {edit: expense}; {from: body, key} an unsent one
+// opts: {gid} new; {edit: expense}; {from: body, key} an unsent one; {repeats: true} a new subscription or bill;
+// {repeats: true, rule} a change to one, from its next payment on (see subs.js)
 async function expenseSheet(opts = {}) {
   if (!S.groups.length) { try { await loadGroups(); } catch (e) { return fail(e); } }
   api("titles").then((t) => { titlesCache = t; if ($("#x-hints")) hints(); }).catch(() => {});
   const spaces = S.groups.filter((x) => !x.archived_at);
-  let g = groupById(opts.gid ?? opts.edit?.group_id ?? store.get("lastGroup"));
+  let g = groupById(opts.gid ?? opts.edit?.group_id ?? opts.rule?.group_id ?? store.get("lastGroup"));
   if (!g || (g.archived_at && !opts.edit)) g = spaces[0];
-  const src = opts.edit || opts.from;
+  const src = opts.edit || opts.from || opts.rule?.template, sub = !!opts.repeats, change = opts.edit || opts.rule;
   const f = { panel: null, more: false, files: [], dirty: false, key: opts.key || crypto.randomUUID?.() || `${Date.now()}-${Math.random()}` };
 
   const setSplit = (s) => {
@@ -79,9 +80,18 @@ async function expenseSheet(opts = {}) {
   };
   f.cur = src?.currency || g.last_currency || g.currency;
   Object.assign(f, { kind: src?.kind || "expense", amount: src ? plain(src.amount, src.currency) : "", title: src?.title || "", note: src?.note || "",
-    category: src?.category || null, picked: !!src, day: src?.day || isoDay(), repeat: "", every: 1, until: "", future: false });
+    category: src?.category || null, picked: !!src, day: opts.rule?.next_day || src?.day || isoDay(), until: opts.rule?.end_day || "", future: false,
+    repeat: opts.rule ? `${opts.rule.unit}${opts.rule.every > 1 ? opts.rule.every : ""}` : sub ? "month" : "" });
   reset();
 
+  const fallback = sub ? "subscriptions" : "other";
+  const repeatField = () => {
+    const known = [["week", "Every week"], ["week2", "Every 2 weeks"], ["month", "Every month"], ["month3", "Every 3 months"], ["month6", "Every 6 months"], ["year", "Every year"]];
+    if (f.repeat && !known.some(([k]) => k === f.repeat)) known.push([f.repeat, repeatText(opts.rule)]);
+    return `<label class="field">Repeat<select id="x-rep">${[...(sub ? [] : [["", "Never"]]), ...known].map(([k, n]) => `<option value="${k}" ${k === f.repeat ? "selected" : ""}>${n}</option>`).join("")}</select></label>`;
+  };
+  const untilField = () => `<label class="field">Until (optional)<input id="x-until" type="date" value="${f.until}"></label>`;
+  const category = (c) => `<select id="x-cat" aria-label="Category">${S.cats.filter((k) => !k.hidden || k.id === c.id).map((k) => `<option value="${k.id}" ${k.id === c.id ? "selected" : ""}>${esc(k.emoji)} ${esc(k.name)}</option>`).join("")}</select>`;
   const total = () => parseMoney(f.amount, f.cur);
   const splitBody = () => {
     const ids = g.members.map((m) => m.id);
@@ -118,24 +128,27 @@ async function expenseSheet(opts = {}) {
       ${rows}${savable ? `<div class="spread"><button class="link" data-a="preset">Save this split</button><button class="link" data-a="default">Always split like this</button></div>` : ""}</div>`;
   };
 
+  const pastText = () => (!opts.rule && f.day < isoDay() ? "Also adds the payments since that day." : "");
   const html = () => {
-    const c = cat(f.category || "other");
-    return `<div class="sheet-head"><button class="link" data-x>Cancel</button><h1>${opts.edit ? "Change" : f.kind === "income" ? "Add income" : "Add expense"}</h1><button class="btn gold" data-a="save">Save</button></div>
-    ${!opts.edit && spaces.length > 1 ? `<div class="chips scroll" role="radiogroup" aria-label="Space">${spaces.map((x) => `<button role="radio" aria-checked="${x.id === g.id}" class="chip${x.id === g.id ? " on" : ""}" data-space="${x.id}">${esc(x.emoji)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
+    const c = cat(f.category || fallback);
+    return `<div class="sheet-head"><button class="link" data-x>Cancel</button><h1>${change ? "Change" : sub ? "Add subscription" : f.kind === "income" ? "Add income" : "Add expense"}</h1><button class="btn gold" data-a="save">Save</button></div>
+    ${!change && spaces.length > 1 ? `<div class="chips scroll" role="radiogroup" aria-label="Space">${spaces.map((x) => `<button role="radio" aria-checked="${x.id === g.id}" class="chip${x.id === g.id ? " on" : ""}" data-space="${x.id}">${esc(x.emoji)} ${esc(x.name)}</button>`).join("")}</div>` : ""}
     <div class="amount-row"><input id="x-amount" class="amount" inputmode="decimal" placeholder="0,00" value="${esc(f.amount)}" aria-label="Amount" autocomplete="off">
       <select id="x-cur" aria-label="Currency">${currencyOptions(f.cur)}</select></div>
-    ${f.cur !== g.currency ? `<div class="fx"><p id="x-fx" class="dim"></p><label class="line"><span>Charged by the bank, ${g.currency}</span><input id="x-charged" inputmode="decimal" value="${esc(f.charged)}" placeholder="optional"></label></div>` : ""}
-    <input id="x-title" value="${esc(f.title)}" placeholder="What for? ${f.kind === "income" ? "Refund, salary" : "Dinner, fuel"}" aria-label="What for" maxlength="120" autocomplete="off" enterkeyhint="done">
+    ${f.cur !== g.currency ? `<div class="fx"><p id="x-fx" class="dim"></p>${sub ? "" : `<label class="line"><span>Charged by the bank, ${g.currency}</span><input id="x-charged" inputmode="decimal" value="${esc(f.charged)}" placeholder="optional"></label>`}</div>` : ""}
+    <input id="x-title" value="${esc(f.title)}" placeholder="What for? ${sub ? "Netflix, rent" : f.kind === "income" ? "Refund, salary" : "Dinner, fuel"}" aria-label="What for" maxlength="120" autocomplete="off" enterkeyhint="done">
     <div class="chips scroll hints" id="x-hints"></div>
     ${personal() ? "" : `<p class="sentence">${f.kind === "income" ? "Received by" : "Paid by"} <button data-panel="pay" aria-expanded="${f.panel === "pay"}">${esc(payerText())}</button> and split <button data-panel="split" aria-expanded="${f.panel === "split"}">${esc(splitText(g, splitBody(), true))}</button></p>
       <p id="x-result" class="result dim" aria-live="polite"></p>
       ${f.panel === "pay" ? payPanel() : f.panel === "split" ? splitPanel() : ""}`}
-    <div class="two what"><select id="x-cat" aria-label="Category">${S.cats.filter((k) => !k.hidden || k.id === c.id).map((k) => `<option value="${k.id}" ${k.id === c.id ? "selected" : ""}>${esc(k.emoji)} ${esc(k.name)}</option>`).join("")}</select>
-      <input id="x-day" type="date" value="${f.day}" aria-label="Date"></div>
-    ${f.more ? `<label class="field">Note<input id="x-note" value="${esc(f.note)}" maxlength="1000"></label>
+    ${sub ? `<div class="two">${repeatField()}<label class="field">Next payment<input id="x-day" type="date" value="${f.day}"></label></div>
+      <p id="x-past" class="dim small">${pastText()}</p>
+      <div class="two"><label class="field">Category${category(c)}</label>${untilField()}</div>
+      ${opts.rule ? `<p class="dim small">Counts from the next payment on. What was already added stays as it is.</p>` : ""}`
+      : `<div class="two what">${category(c)}<input id="x-day" type="date" value="${f.day}" aria-label="Date"></div>`}
+    ${sub ? "" : f.more ? `<label class="field">Note<input id="x-note" value="${esc(f.note)}" maxlength="1000"></label>
       <div class="seg" role="radiogroup" aria-label="Type"><button role="radio" aria-checked="${f.kind === "expense"}" class="${f.kind === "expense" ? "on" : ""}" data-kind="expense">Expense</button><button role="radio" aria-checked="${f.kind === "income"}" class="${f.kind === "income" ? "on" : ""}" data-kind="income">Income or refund</button></div>
-      ${opts.edit ? "" : `<div class="two"><label class="field">Repeat<select id="x-rep">${[["", "Never"], ["week", "Every week"], ["week2", "Every 2 weeks"], ["month", "Every month"], ["month3", "Every 3 months"], ["year", "Every year"]].map(([k, n]) => `<option value="${k}" ${k === f.repeat ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-        ${f.repeat ? `<label class="field">Until (optional)<input id="x-until" type="date" value="${f.until}"></label>` : ""}</div>`}
+      ${opts.edit ? "" : `<div class="two">${repeatField()}${f.repeat ? untilField() : ""}</div>`}
       <label class="btn wide file">${f.files.length ? `${f.files.length} photo${f.files.length > 1 ? "s" : ""} attached` : "Add a photo of the receipt"}<input id="x-file" type="file" accept="image/*,application/pdf" multiple></label>`
       : `<button class="link" data-a="more">${opts.edit ? "Note, type, receipt" : "Note, receipt, repeat, income"}</button>`}
     ${opts.edit?.recurring_id ? `<label class="line check-in"><input type="checkbox" id="x-future" ${f.future ? "checked" : ""}><span>Also change the next ones</span></label>` : ""}`;
@@ -167,7 +180,7 @@ async function expenseSheet(opts = {}) {
     const el = $("#x-hints");
     if (!el) return;
     const t = bare(f.title);
-    const m = opts.edit ? [] : titlesCache.filter((x) => (t ? bare(x.title).includes(t) && bare(x.title) !== t : true)).slice(0, 6);
+    const m = opts.edit || sub ? [] : titlesCache.filter((x) => (t ? bare(x.title).includes(t) && bare(x.title) !== t : true)).slice(0, 6);
     el.classList.toggle("keep", typing && titlesCache.length > 0);   // same height with or without matches: nothing jumps while typing
     el.innerHTML = m.map((x) => `<button class="chip sm" data-title="${esc(x.title)}">${esc(cat(x.category).emoji)} ${esc(x.title)}</button>`).join("");
   };
@@ -190,7 +203,7 @@ async function expenseSheet(opts = {}) {
   };
   const autoCat = () => {
     if (f.picked) return;
-    const c = guessCategory(f.title, titlesCache) || "other";
+    const c = guessCategory(f.title, titlesCache) || fallback;
     if (c !== f.category) { f.category = c; const el = $("#x-cat"); if (el) el.value = c; }
   };
 
@@ -205,14 +218,24 @@ async function expenseSheet(opts = {}) {
       const sum = paid.reduce((x, p) => x + p.amount, 0);
       if (sum !== amount) { f.panel = "pay"; draw(); return toast(`What each person paid adds up to ${money(sum, f.cur)}, not ${money(amount, f.cur)}`); }
     }
-    const b = { kind: f.kind, title: f.title.trim() || cat(f.category || "other").name, note: f.note, category: f.category || "other", day: f.day || isoDay(),
+    const b = { kind: f.kind, title: f.title.trim() || cat(f.category || fallback).name, note: f.note, category: f.category || fallback, day: f.day || isoDay(),
       amount, currency: f.cur, paid, split: personal() ? { mode: "equal", members: [g.me] } : splitBody() };
     if (f.cur !== g.currency) { const ch = parseMoney(f.charged, g.currency); if (ch) b.base_amount = ch; else if (opts.edit?.rate && opts.edit.currency === f.cur && opts.edit.day === f.day && !opts.edit.base_typed) b.rate = opts.edit.rate; }
+    if (opts.rule?.template.rate && opts.rule.template.currency === f.cur) b.rate = opts.rule.template.rate;
     if (!opts.edit) {
       b.key = f.key;
       if (f.repeat) b.repeat = { unit: f.repeat.replace(/\d/, ""), every: Number(f.repeat.replace(/\D/g, "")) || 1, end_day: f.until || null };
     }
     btn.disabled = true;
+    if (sub) {
+      try {
+        const path = `groups/${g.id}/recurring`;
+        const r = await api(opts.rule ? `${path}/${opts.rule.id}` : path, { method: opts.rule ? "PUT" : "POST", body: b });
+        Sheet.close();
+        toast(opts.rule ? "Saved" : "Added", opts.rule ? null : { label: "Undo", run: () => api(`${path}/${r.id}?payments=true`, { method: "DELETE" }).then(() => route()).catch(fail) });
+        return route();
+      } catch (e) { btn.disabled = false; return fail(e); }
+    }
     try {
       const e = opts.edit ? await api(`expenses/${opts.edit.id}${f.future ? "?future=true" : ""}`, { method: "PUT", body: b })
         : await api(`groups/${g.id}/expenses`, { method: "POST", body: b });
@@ -268,7 +291,7 @@ async function expenseSheet(opts = {}) {
     const t = ev.target, d = t.dataset;
     f.dirty = true;
     if (t.id === "x-amount") f.amount = t.value;
-    if (t.id === "x-title") { f.title = t.value; autoCat(); hints(!opts.edit); }
+    if (t.id === "x-title") { f.title = t.value; autoCat(); hints(!opts.edit && !sub); }
     if (t.id === "x-note") f.note = t.value;
     if (t.id === "x-charged") f.charged = t.value;
     if (d.val) f.values[d.val] = t.value;
@@ -281,7 +304,7 @@ async function expenseSheet(opts = {}) {
     const t = ev.target;
     if (t.id === "x-cur") { f.cur = t.value; f.charged = ""; draw(); lookup(); }
     if (t.id === "x-cat") { f.category = t.value; f.picked = true; }
-    if (t.id === "x-day" && t.value) { f.day = t.value; lookup(); }
+    if (t.id === "x-day" && t.value) { f.day = t.value; if (sub) $("#x-past").textContent = pastText(); lookup(); }
     if (t.id === "x-rep") { f.repeat = t.value; draw(); }
     if (t.id === "x-until") f.until = t.value;
     if (t.id === "x-future") f.future = t.checked;
