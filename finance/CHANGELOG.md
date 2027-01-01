@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+### Fixes
+- No empty strip at the bottom of the screen on iPhone
+
 ## 0.5.0
 ### Features
 - Subscriptions and bills on Home, with the next payment
