@@ -367,7 +367,8 @@ def main():
             expect(view.locator("a.space", has_text="Subscriptions and bills")).to_contain_text("345,98")
             shot("subs-card")
             page.goto(base + "#/")
-            expect(view.locator("a.space", has_text="Subscriptions and bills")).to_contain_text("Next: Renda")
+            card = view.locator("a.space", has_text="Subscriptions and bills")
+            expect(card).to_contain_text(re.compile("Next: (Netflix|Renda)"))     # which is first depends on the day
             shot("subs-home")
 
             # Sam sees the shared spaces, never Alex's personal one
